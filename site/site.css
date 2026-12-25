@@ -1,15 +1,21 @@
 @import 'tailwindcss' source('./');
 
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant glow-off (&:where(.glow-off, .glow-off *));
 
 @plugin '../src/index.js';
+
+/*! Heroicons v2.2.0 | MIT License | Copyright (c) Tailwind Labs, Inc. | 24/solid bolt */
+:root {
+  --icon-bolt: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill-rule=%22evenodd%22 d=%22M14.615 1.595a.75.75 0 0 1 .359.852L12.982 9.75h7.268a.75.75 0 0 1 .548 1.262l-10.5 11.25a.75.75 0 0 1-1.272-.71l1.992-7.302H3.75a.75.75 0 0 1-.548-1.262l10.5-11.25a.75.75 0 0 1 .913-.143Z%22/%3E%3C/svg%3E');
+}
 
 @layer base {
   :focus-visible {
     outline: 2px solid var(--color-zinc-100);
     outline-offset: 2px;
   }
-  p > code {
+  :where(p, th) > code {
     font-family: var(--font-mono);
     font-size: 0.875em;
     white-space: nowrap;
@@ -20,9 +26,83 @@
 html {
   color-scheme: only dark;
 }
-.explain h3 {
+html.glow-off {
+  dynamic-range-limit: standard;
+}
+/* The limit alone may leave Safari drawing a clamped tile darker than plain. */
+html.glow-off [class*='bg-hdr-'] {
+  background-image: none;
+}
+
+.levels,
+.in-use {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.levels :is(th, td),
+.in-use :is(th, td) {
+  padding: 0.375rem 0.75rem 0.375rem 0;
+  text-align: left;
+  font-weight: 400;
+}
+.in-use :is(th, td) {
+  padding-right: 2rem;
+}
+.levels thead th,
+.in-use thead th {
+  color: var(--color-zinc-300);
+}
+.levels td > span {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 9999px;
+  forced-color-adjust: none;
+}
+.checks {
+  display: grid;
+  gap: 0.5rem;
+  font-size: var(--text-xs);
+  line-height: 1.25rem;
+}
+.checks > div {
+  display: grid;
+  gap: 0.125rem 1rem;
+}
+@media (width >= 40rem) {
+  .checks > div {
+    grid-template-columns: 11rem 1fr;
+  }
+}
+.checks dt {
+  color: var(--color-zinc-300);
+}
+.checks :is(.yes, .no) {
+  align-items: flex-start;
+  gap: 0.375rem;
+}
+.checks svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.125rem;
+  fill: currentColor;
+}
+.checks .no :is(svg, strong) {
+  color: var(--color-rose-400);
   font-weight: 500;
-  color: var(--color-zinc-200);
+}
+.good-to-know :is(th, td) {
+  padding-right: 1rem;
+}
+.good-to-know code {
+  white-space: normal;
+}
+.good-to-know tbody th {
+  max-width: 24rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-zinc-300);
 }
 .explain p > a {
   color: var(--color-zinc-200);
@@ -43,25 +123,11 @@ html {
   align-items: center;
   gap: 0.5rem 1rem;
 }
-.slider {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  min-width: 15rem;
-}
 .demo output {
   color: var(--color-zinc-200);
 }
-.demo input,
-.demo select {
+.demo input {
   accent-color: var(--color-zinc-300);
-}
-.demo select {
-  border-radius: 0.25rem;
-  background: var(--color-zinc-800);
-  padding: 0.125rem 0.375rem;
-  color: var(--color-zinc-200);
 }
 .demo input[type='range'] {
   flex: 1;
@@ -76,57 +142,6 @@ html {
   border-radius: 0.375rem;
   color: var(--color-zinc-900);
   font-weight: 500;
-  forced-color-adjust: none;
-}
-.track,
-.track-scale {
-  position: relative;
-  margin-inline: 1.75rem;
-}
-.track {
-  height: 1.25rem;
-  border-radius: 0.25rem;
-  background: var(--color-zinc-800);
-  forced-color-adjust: none;
-}
-.track-room {
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  border-radius: 0.25rem;
-  background: var(--color-zinc-600);
-}
-.track-level,
-.track-scale > span {
-  position: absolute;
-  left: calc(var(--stops) / 3 * 100%);
-  translate: -50%;
-  white-space: nowrap;
-}
-.track-level {
-  top: 0;
-  color: var(--color-zinc-100);
-}
-.track-scale {
-  height: 1rem;
-  color: var(--color-zinc-400);
-}
-.ramps {
-  display: grid;
-  gap: 0.25rem;
-}
-.ramps > div {
-  display: grid;
-  grid-template-columns: 5rem 1fr;
-  align-items: center;
-}
-.ramps dt {
-  color: var(--color-zinc-300);
-}
-.ramp {
-  display: block;
-  height: 1rem;
-  border-radius: 0.25rem;
   forced-color-adjust: none;
 }
 

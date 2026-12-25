@@ -6,7 +6,7 @@
     <title>tailwindcss-hdr</title>
     <meta
       name="description"
-      content="A Tailwind CSS v4 plugin: bg-hdr-{color} is bg-{color}, twice as bright on an HDR screen in dark mode."
+      content="A Tailwind CSS v4 plugin: bg-hdr-{color} is bg-{color}, but up to twice as bright on an HDR screen in dark mode."
     />
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="site.css" />
@@ -24,16 +24,30 @@
           >tailwindcss-hdr</a
         >
         <a href="https://github.com/LQkkeN/tailwindcss-hdr" class="hover:text-zinc-100">GitHub</a>
+        <button
+          type="button"
+          data-toggle="glow"
+          aria-pressed="true"
+          title="Compare with and without HDR"
+          hidden
+          class="ml-auto hidden items-center gap-2 rounded-md px-2 py-1 text-xs font-medium text-zinc-300 hover:bg-white/5 hover:text-zinc-100 hdr:inline-flex"
+        >
+          HDR
+          <span
+            aria-hidden="true"
+            class="flex h-5 w-9 items-center justify-end rounded-full bg-zinc-200 p-0.5 glow-off:justify-start glow-off:bg-zinc-700"
+          >
+            <span class="size-4 rounded-full bg-zinc-950 glow-off:bg-zinc-400"></span>
+          </span>
+        </button>
       </div>
+      <p id="announce" aria-live="polite" class="sr-only"></p>
     </header>
-    <main id="main" class="mx-auto max-w-3xl space-y-6 px-6 py-6">
-      <h1 class="sr-only">tailwindcss-hdr</h1>
-      <p class="text-zinc-200">
-        <code>bg-hdr-{color}</code> is <code>bg-{color}</code>, but up to twice as bright on an HDR
-        screen in dark mode. Use it to draw the eye to one thing; it's easy to overdo. Install, use
-        and browser support are in the
-        <a href="https://github.com/LQkkeN/tailwindcss-hdr#readme" class="underline">README</a>.
-      </p>
+
+    <main id="main" class="mx-auto max-w-3xl space-y-12 px-6 py-10">
+      <h1 class="text-2xl font-semibold tracking-tight text-zinc-100">
+        Tailwind CSS colours for HDR screens
+      </h1>
 
       <section id="what-2x-means" aria-labelledby="what-2x-means-title" class="explain space-y-3">
         <h2 id="what-2x-means-title" class="font-semibold text-zinc-100">What 2x means</h2>
@@ -41,8 +55,8 @@
           <code>bg-hdr-white</code> is twice white, not 406 nits: HDR's white, 203 nits (<a
             href="https://www.itu.int/pub/R-REP-BT.2408"
             >BT.2408</a
-          >), maps to the screen's paper white, set by its brightness. Drag up from 1x until the
-          swatch stops brightening: that is about your screen's room.
+          >), maps to the screen's white, set by its brightness. Drag until the swatch stops
+          brightening: that is about your screen's room.
         </p>
         <div class="demo row">
           <span class="swatch bg-white">white</span>
@@ -61,100 +75,307 @@
             value="2"
             aria-label="Level"
           />
-          <output id="room-out" for="room-level">1 stop above white, asks for 406 nits</output>
-          <p class="w-full hdr:hidden">
-            No HDR on this screen or in this browser, so both swatches look the same.
-          </p>
+          <output id="room-out" for="room-level">1 stop above white, 406 nits in the file</output>
         </div>
 
-        <div>
-          <h3>Room, counted in stops</h3>
-          <p>
-            Room is peak over white; headroom counts it in stops, one per doubling (<a
-              href="https://www.w3.org/TR/css-color-hdr-1/#introducing-headroom"
-              >CSS Color HDR</a
-            >). It shrinks as the brightness rises, and a rated peak holds only on a small patch:
-            <a href="https://displayhdr.org/performance-criteria/">DisplayHDR</a>, whose minimums
-            the calculator uses, measures it on 8&nbsp;% of the screen. Room is light, not gamut: P3
-            adds saturation, not light.
-          </p>
-        </div>
-        <div class="demo">
-          <div class="row">
-            <select id="calc-screen" aria-label="Screen">
-              <option data-patch="400" data-full="320">DisplayHDR 400</option>
-              <option data-patch="600" data-full="350">DisplayHDR 600</option>
-              <option data-patch="1000" data-full="600" selected>DisplayHDR 1000</option>
-              <option data-patch="400" data-full="250">DisplayHDR True Black 400</option>
-              <option data-patch="1000" data-full="500">DisplayHDR True Black 1000</option>
-            </select>
-            <label><input id="calc-full" type="checkbox" /> Whole screen</label>
-            <span class="slider">
-              <label for="calc-white">White</label>
-              <input id="calc-white" type="range" min="80" max="500" step="10" value="200" />
-              <output id="calc-white-out" for="calc-white">200 nits</output>
-            </span>
-          </div>
-          <div class="track" aria-hidden="true">
-            <span id="calc-band" class="track-room"></span>
-            <span class="track-level" style="--stops: 1">2x</span>
-            <span class="track-level" style="--stops: 1.585">3x</span>
-            <span class="track-level" style="--stops: 2">4x</span>
-            <span class="track-level" style="--stops: 2.322">5x</span>
-          </div>
-          <div class="track-scale" aria-hidden="true">
-            <span style="--stops: 0">white</span><span style="--stops: 1">1 stop</span
-            ><span style="--stops: 2">2 stops</span><span style="--stops: 3">3 stops</span>
-          </div>
-          <output id="calc-out" for="calc-screen calc-full calc-white"></output>
-        </div>
-
-        <div>
-          <h3>Tone mapping</h3>
-          <p>
-            When a colour asks for more than the room, clipping cuts each channel and shifts the
-            hue, scaling dims the whole colour and keeps its hue, and a roll-off compresses the
-            brightest tones (<a href="https://www.itu.int/pub/R-REP-BT.2408">BT.2408</a>).
-          </p>
-        </div>
-        <div class="demo">
-          <div class="row">
-            <select id="sim-colour" aria-label="Colour">
-              <option>white</option>
-              <option selected>sky-400</option>
-              <option>rose-500</option>
-              <option>amber-400</option>
-              <option>violet-500</option>
-              <option>emerald-500</option>
-            </select>
-            <span class="slider">
-              <label for="sim-room">Room</label>
-              <input id="sim-room" type="range" min="1" max="5" step="0.1" value="2" />
-              <output id="sim-room-out" for="sim-room">2x</output>
-            </span>
-          </div>
-          <dl class="ramps" aria-hidden="true">
-            <div>
-              <dt>Clipped</dt>
-              <dd><span class="ramp" data-method="clip"></span></dd>
-            </div>
-            <div>
-              <dt>Scaled</dt>
-              <dd><span class="ramp" data-method="scale"></span></dd>
-            </div>
-            <div>
-              <dt>Rolled off</dt>
-              <dd><span class="ramp" data-method="roll-off"></span></dd>
-            </div>
-          </dl>
-          <output id="sim-out" for="sim-colour sim-room"></output>
-        </div>
         <p>
           <code>@media (dynamic-range: high)</code> says a screen can go brighter than white, not by
           how much: no browser tells a page its room, as that would expose the current viewing
           conditions (<a href="https://www.w3.org/TR/css-color-hdr-1/#privacy">CSS Color HDR</a>).
         </p>
-        <!-- explainer-data -->
+      </section>
+
+      <section id="hdr-check" aria-labelledby="hdr-check-title" class="space-y-3">
+        <h2 id="hdr-check-title" class="font-semibold text-zinc-100">This browser and screen</h2>
+        <svg hidden>
+          <symbol id="icon-yes" viewBox="0 0 24 24">
+            <path
+              fill-rule="evenodd"
+              d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
+              clip-rule="evenodd"
+            />
+          </symbol>
+          <symbol id="icon-no" viewBox="0 0 24 24">
+            <path
+              fill-rule="evenodd"
+              d="M12 2.25c-5.385 0-9.750 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z"
+              clip-rule="evenodd"
+            />
+          </symbol>
+        </svg>
+        <dl class="checks">
+          <div>
+            <dt>HDR screen</dt>
+            <dd>
+              <span class="yes hidden [@media(dynamic-range:high)]:inline-flex"
+                ><svg aria-hidden="true"><use href="#icon-yes" /></svg>Yes</span
+              ><span class="no inline-flex [@media(dynamic-range:high)]:hidden"
+                ><svg aria-hidden="true"><use href="#icon-no" /></svg
+                ><span
+                  ><strong>No:</strong> turn on HDR in the display settings, or move this window to
+                  an HDR screen</span
+                ></span
+              >
+            </dd>
+          </div>
+          <div>
+            <dt>HDR images in this browser</dt>
+            <dd>
+              <span class="yes hidden supports-[dynamic-range-limit:no-limit]:inline-flex"
+                ><svg aria-hidden="true"><use href="#icon-yes" /></svg>Yes</span
+              ><span class="no inline-flex supports-[dynamic-range-limit:no-limit]:hidden"
+                ><svg aria-hidden="true"><use href="#icon-no" /></svg
+                ><span><strong>No:</strong> needs Chromium 136+, or Safari 26.2+</span></span
+              >
+            </dd>
+          </div>
+          <div>
+            <dt>Forced colours off</dt>
+            <dd>
+              <span class="yes inline-flex forced-colors:hidden"
+                ><svg aria-hidden="true"><use href="#icon-yes" /></svg>Yes</span
+              ><span class="no hidden forced-colors:inline-flex"
+                ><svg aria-hidden="true"><use href="#icon-no" /></svg
+                ><span
+                  ><strong>No:</strong> forced colours replace every colour on the page</span
+                ></span
+              >
+            </dd>
+          </div>
+        </dl>
+        <p class="hidden text-xs hdr:glow-off:block">
+          HDR is switched off: every colour shows plain, as on a screen without HDR.
+        </p>
+      </section>
+
+      <section aria-labelledby="use-title" class="space-y-3">
+        <h2 id="use-title" class="font-semibold text-zinc-100">Use</h2>
+        <p>
+          Swap <code>bg-</code> for <code>bg-hdr-</code> on a dot, a bar, an icon, a switch, a tab
+          or a chart:
+        </p>
+        <div tabindex="0" role="group" aria-labelledby="use-title" class="overflow-x-auto">
+          <table class="in-use">
+            <thead>
+              <tr>
+                <td></td>
+                <th scope="col">bg-</th>
+                <th scope="col">bg-hdr-</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Dot</th>
+                <td>
+                  <span class="inline-flex items-center gap-2 text-zinc-200">
+                    <span
+                      class="size-2 rounded-full bg-emerald-500 forced-color-adjust-none"
+                    ></span>
+                    Live
+                  </span>
+                </td>
+                <td>
+                  <span class="inline-flex items-center gap-2 text-zinc-200">
+                    <span
+                      class="size-2 rounded-full bg-hdr-emerald-500 forced-color-adjust-none"
+                    ></span>
+                    Live
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Bar</th>
+                <td>
+                  <span class="block h-1.5 w-24 rounded-full bg-white/10 forced-color-adjust-none">
+                    <span class="block h-full w-4/5 rounded-full bg-emerald-400"></span>
+                  </span>
+                </td>
+                <td>
+                  <span class="block h-1.5 w-24 rounded-full bg-white/10 forced-color-adjust-none">
+                    <span class="block h-full w-4/5 rounded-full bg-hdr-emerald-400"></span>
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Icon</th>
+                <td>
+                  <span
+                    class="block size-5 bg-emerald-500 mask-(--icon-bolt) mask-contain mask-center mask-no-repeat forced-color-adjust-none"
+                  ></span>
+                </td>
+                <td>
+                  <span
+                    class="block size-5 bg-hdr-emerald-500 mask-(--icon-bolt) mask-contain mask-center mask-no-repeat forced-color-adjust-none"
+                  ></span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Switch</th>
+                <td>
+                  <span
+                    class="flex h-5 w-9 items-center justify-end rounded-full bg-emerald-500 p-0.5 forced-color-adjust-none"
+                  >
+                    <span class="size-4 rounded-full bg-white"></span>
+                  </span>
+                </td>
+                <td>
+                  <span
+                    class="flex h-5 w-9 items-center justify-end rounded-full bg-hdr-emerald-500 p-0.5 forced-color-adjust-none"
+                  >
+                    <span class="size-4 rounded-full bg-white"></span>
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Tab</th>
+                <td>
+                  <span class="flex gap-4">
+                    <span class="relative pb-1 text-zinc-200"
+                      >Overview<span
+                        class="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-emerald-400 forced-color-adjust-none"
+                      ></span
+                    ></span>
+                    <span class="pb-1">Activity</span>
+                  </span>
+                </td>
+                <td>
+                  <span class="flex gap-4">
+                    <span class="relative pb-1 text-zinc-200"
+                      >Overview<span
+                        class="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-hdr-emerald-400 forced-color-adjust-none"
+                      ></span
+                    ></span>
+                    <span class="pb-1">Activity</span>
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Chart</th>
+                <td>
+                  <span class="flex h-6 items-end gap-1 forced-color-adjust-none">
+                    <span class="h-2 w-1.5 rounded-sm bg-white/15"></span>
+                    <span class="h-4 w-1.5 rounded-sm bg-white/15"></span>
+                    <span class="h-3 w-1.5 rounded-sm bg-white/15"></span>
+                    <span class="h-6 w-1.5 rounded-sm bg-emerald-400"></span>
+                  </span>
+                </td>
+                <td>
+                  <span class="flex h-6 items-end gap-1 forced-color-adjust-none">
+                    <span class="h-2 w-1.5 rounded-sm bg-white/15"></span>
+                    <span class="h-4 w-1.5 rounded-sm bg-white/15"></span>
+                    <span class="h-3 w-1.5 rounded-sm bg-white/15"></span>
+                    <span class="h-6 w-1.5 rounded-sm bg-hdr-emerald-400"></span>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="levels-title" class="space-y-3">
+        <h2 id="levels-title" class="font-semibold text-zinc-100">Levels</h2>
+        <p>
+          <code>bg-hdr-3x-</code> to <code>bg-hdr-5x-</code> are for the rare element that must
+          stand out further. They show only on a screen with room for them.
+        </p>
+        <div tabindex="0" role="group" aria-labelledby="levels-title" class="overflow-x-auto">
+          <table class="levels">
+            <thead>
+              <tr>
+                <th scope="col">Colour</th>
+                <th scope="col">bg-</th>
+                <th scope="col">bg-hdr-</th>
+                <th scope="col"><span class="sr-only">bg-hdr-</span>3x</th>
+                <th scope="col"><span class="sr-only">bg-hdr-</span>4x</th>
+                <th scope="col"><span class="sr-only">bg-hdr-</span>5x</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">white</th>
+                <td><span class="bg-white"></span></td>
+                <td><span class="bg-hdr-white"></span></td>
+                <td><span class="bg-hdr-3x-white"></span></td>
+                <td><span class="bg-hdr-4x-white"></span></td>
+                <td><span class="bg-hdr-5x-white"></span></td>
+              </tr>
+              <tr>
+                <th scope="row">emerald-600</th>
+                <td><span class="bg-emerald-600"></span></td>
+                <td><span class="bg-hdr-emerald-600"></span></td>
+                <td><span class="bg-hdr-3x-emerald-600"></span></td>
+                <td><span class="bg-hdr-4x-emerald-600"></span></td>
+                <td><span class="bg-hdr-5x-emerald-600"></span></td>
+              </tr>
+              <tr>
+                <th scope="row">sky-400</th>
+                <td><span class="bg-sky-400"></span></td>
+                <td><span class="bg-hdr-sky-400"></span></td>
+                <td><span class="bg-hdr-3x-sky-400"></span></td>
+                <td><span class="bg-hdr-4x-sky-400"></span></td>
+                <td><span class="bg-hdr-5x-sky-400"></span></td>
+              </tr>
+              <tr>
+                <th scope="row">orange-500</th>
+                <td><span class="bg-orange-500"></span></td>
+                <td><span class="bg-hdr-orange-500"></span></td>
+                <td><span class="bg-hdr-3x-orange-500"></span></td>
+                <td><span class="bg-hdr-4x-orange-500"></span></td>
+                <td><span class="bg-hdr-5x-orange-500"></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="good-to-know-title" class="space-y-3">
+        <h2 id="good-to-know-title" class="font-semibold text-zinc-100">Good to know</h2>
+        <div tabindex="0" role="group" aria-labelledby="good-to-know-title" class="overflow-x-auto">
+          <table class="in-use good-to-know">
+            <thead>
+              <tr>
+                <td></td>
+                <th scope="col">Without</th>
+                <th scope="col">With</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  A filter, such as <code>brightness-110</code>, applies on top of the brighter
+                  colour and may clip it at white (inferred)
+                </th>
+                <td>
+                  <span
+                    class="block size-7 rounded-full bg-hdr-white forced-color-adjust-none"
+                  ></span>
+                </td>
+                <td>
+                  <span
+                    class="block size-7 rounded-full bg-hdr-white forced-color-adjust-none brightness-110"
+                  ></span>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <code>dynamic-range-limit: standard</code> holds the brighter colour to white:
+                  white turns plain, most colours don't
+                </th>
+                <td>
+                  <span
+                    class="block size-7 rounded-full bg-hdr-white forced-color-adjust-none"
+                  ></span>
+                </td>
+                <td>
+                  <span
+                    class="block size-7 rounded-full bg-hdr-white forced-color-adjust-none [dynamic-range-limit:standard]"
+                  ></span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </main>
     <footer class="border-t border-white/10">
@@ -164,7 +385,16 @@
           class="underline hover:text-zinc-200"
           >MIT licence</a
         >. Not affiliated with or endorsed by Tailwind Labs; Tailwind CSS is a trademark of Tailwind
-        Labs Inc.
+        Labs Inc. Icon:
+        <a href="https://github.com/tailwindlabs/heroicons" class="underline hover:text-zinc-200"
+          >Heroicons</a
+        >
+        v2.2.0, copyright (c) Tailwind Labs, Inc., under the
+        <a
+          href="https://github.com/tailwindlabs/heroicons/blob/v2.2.0/LICENSE"
+          class="underline hover:text-zinc-200"
+          >MIT licence</a
+        >.
       </p>
     </footer>
   </body>

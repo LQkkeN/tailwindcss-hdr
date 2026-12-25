@@ -1,7 +1,6 @@
 // Builds dist/site with the Tailwind CLI against the working copy of the plugin.
 import { execFileSync } from 'node:child_process'
 import { appendFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { parseColor } from '../src/color.js'
 import { hdrImage } from '../src/tile.js'
 
 const root = new URL('../', import.meta.url)
@@ -12,17 +11,10 @@ await rm(out, { recursive: true, force: true })
 await mkdir(out, { recursive: true })
 const script = await read('site.js')
 
-const theme = await readFile(new URL('node_modules/tailwindcss/theme.css', root), 'utf8')
-const themeRgb = (name) => parseColor(new RegExp(`--color-${name}: ([^;]+);`).exec(theme)[1]).rgb
-const SIM_COLOURS = ['white', 'sky-400', 'rose-500', 'amber-400', 'violet-500', 'emerald-500']
-const colours = Object.fromEntries(
-  SIM_COLOURS.map((name) => [name, themeRgb(name).map((value) => Math.min(Math.max(value, 0), 1))]),
+const html = (await read('index.html')).replace(
+  '<!-- script -->',
+  () => `<script>${script}</script>`,
 )
-const data = `<script type="application/json" id="explainer-data">${JSON.stringify({ colours })}</script>`
-
-const html = (await read('index.html'))
-  .replace('<!-- script -->', () => `<script>${script}</script>`)
-  .replace('<!-- explainer-data -->', () => data)
 await writeFile(new URL('index.html', out), html)
 
 execFileSync(
