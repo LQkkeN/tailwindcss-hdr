@@ -40,8 +40,8 @@
     "tailwindcss": ">=4.1.18"
   },
   "devDependencies": {
-    "@stryker-mutator/core": "10.1.1",
-    "@stryker-mutator/tap-runner": "10.1.1",
+    "@stryker-mutator/core": "10.2.0",
+    "@stryker-mutator/tap-runner": "10.2.0",
     "@tailwindcss/cli": "4.3.5",
     "knip": "6.56.2",
     "playwright": "1.66.1",
