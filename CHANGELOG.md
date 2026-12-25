@@ -6,6 +6,8 @@ Notable changes for users of tailwindcss-hdr. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-25
+
 ### Added
 
 - `bg-hdr-{color}`: the plain background colour on every screen, and up to
