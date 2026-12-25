@@ -10,7 +10,13 @@ const OFF = 'HDR is switched off: every colour shows plain, as on a screen witho
 const ENGINES = [
   { name: 'Chromium on an HDR screen', engine: 'hdr10', glows: true, checks: 'Yes Yes Yes' },
   { name: 'Chromium', engine: 'chromium', glows: false, checks: 'No Yes Yes' },
-  { name: 'WebKit', engine: 'webkit', glows: false, checks: 'No Yes Yes' },
+  // Playwright's WebKit has dynamic-range-limit on a Mac but not on Linux, as in CI.
+  {
+    name: 'WebKit',
+    engine: 'webkit',
+    glows: false,
+    checks: process.platform === 'darwin' ? 'No Yes Yes' : 'No No Yes',
+  },
   { name: 'Firefox', engine: 'firefox', glows: false, checks: 'No No Yes' },
 ]
 
