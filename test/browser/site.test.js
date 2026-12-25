@@ -4,22 +4,34 @@ import { after, before, describe, test } from 'node:test'
 import { browser, closeBrowsers, skipOnHdrMac } from './helpers.js'
 
 const page = new URL('../../dist/site/index.html', import.meta.url).href
-const NO_HDR = 'No HDR on this screen or in this browser, so both swatches look the same.'
+const OFF = 'HDR is switched off: every colour shows plain, as on a screen without HDR.'
 
+// The answers to HDR screen, HDR images in this browser and forced colours off.
 const ENGINES = [
-  { name: 'Chromium on an HDR screen', engine: 'hdr10', glows: true },
-  { name: 'Chromium', engine: 'chromium', glows: false },
-  { name: 'WebKit', engine: 'webkit', glows: false },
-  { name: 'Firefox', engine: 'firefox', glows: false },
+  { name: 'Chromium on an HDR screen', engine: 'hdr10', glows: true, checks: 'Yes Yes Yes' },
+  { name: 'Chromium', engine: 'chromium', glows: false, checks: 'No Yes Yes' },
+  { name: 'WebKit', engine: 'webkit', glows: false, checks: 'No Yes Yes' },
+  { name: 'Firefox', engine: 'firefox', glows: false, checks: 'No No Yes' },
 ]
 
-// Elements drawing an HDR tile.
-const tiles = (tab) =>
+// The first word of each shown answer, so a row showing both or neither fails.
+const checks = (tab) =>
+  tab.$$eval('.checks dd', (answers) =>
+    answers
+      .flatMap((answer) => [...answer.children].filter((span) => span.checkVisibility()))
+      .map((span) => span.textContent.trim().split(/\W/)[0])
+      .join(' '),
+  )
+
+// Visible elements still drawing an HDR tile.
+const bright = (tab) =>
   tab.$$eval(
     '[class*="bg-hdr-"]',
     (elements) =>
-      elements.filter((element) => getComputedStyle(element).backgroundImage.includes('data:image'))
-        .length,
+      elements.filter((element) => {
+        const style = getComputedStyle(element)
+        return element.checkVisibility() && style.backgroundImage.includes('data:image/png')
+      }).length,
   )
 
 before(() =>
@@ -33,7 +45,7 @@ after(closeBrowsers)
 // Before any describe: the runner starts registered suites at the first await.
 const skips = await Promise.all(ENGINES.map(({ engine, glows }) => !glows && skipOnHdrMac(engine)))
 
-for (const [index, { name, engine, glows }] of ENGINES.entries()) {
+for (const [index, { name, engine, glows, checks: answers }] of ENGINES.entries()) {
   describe(name, { skip: skips[index] }, () => {
     let context
     before(async () => {
@@ -46,7 +58,7 @@ for (const [index, { name, engine, glows }] of ENGINES.entries()) {
     })
     after(() => context.close())
 
-    test(`the page has no console errors, loads only local files and ${glows ? 'draws' : 'says it has no'} HDR`, async () => {
+    test(`the page has no console errors, loads only local files and answers ${answers}`, async () => {
       const tab = await context.newPage()
       const errors = []
       const requests = []
@@ -62,24 +74,87 @@ for (const [index, { name, engine, glows }] of ENGINES.entries()) {
         requests.filter((url) => !/^(file|data):/.test(url)),
         [],
       )
-      assert.ok(await tab.getByRole('heading', { name: 'What 2x means' }).isVisible())
-      assert.equal(await tiles(tab), glows ? 1 : 0)
-      assert.equal(await tab.getByText(NO_HDR).isVisible(), !glows)
+      assert.ok(await tab.getByRole('heading', { name: 'This browser and screen' }).isVisible())
+      assert.equal(await checks(tab), answers)
+      await tab.close()
+    })
+
+    test('a Yes answer is the text colour, not green', async () => {
+      const tab = await context.newPage()
+      await tab.goto(page, { waitUntil: 'load' })
+      const colours = await tab.$$eval('.checks .yes', (answers) =>
+        answers.flatMap((answer) => {
+          const icon = getComputedStyle(answer.querySelector('svg'))
+          return [getComputedStyle(answer).color, icon.color, icon.fill]
+        }),
+      )
+      const text = await tab.evaluate(() => getComputedStyle(document.body).color)
+      assert.equal(colours.length, 9)
+      assert.deepEqual(new Set(colours), new Set([text]))
       await tab.close()
     })
 
     if (!glows) return
 
-    test('forced colours draw no tile and say there is no HDR', async () => {
+    test('forced colours answer no and keep every colour plain', async () => {
       const tab = await context.newPage()
       await tab.emulateMedia({ forcedColors: 'active' })
       await tab.goto(page, { waitUntil: 'load' })
-      assert.equal(await tiles(tab), 0)
-      assert.equal(await tab.getByText(NO_HDR).isVisible(), true)
+      assert.equal(await checks(tab), 'Yes Yes No')
+      const tiles = await tab.$$eval(
+        '[class*="bg-hdr-"]',
+        (elements) =>
+          elements.filter((element) => getComputedStyle(element).backgroundImage !== 'none').length,
+      )
+      assert.equal(tiles, 0)
       await tab.close()
     })
 
-    test('What 2x means: the level slider swaps the tile, and the calculator and bars follow', async () => {
+    test('each Good to know row adds to its right-hand dot only what the row names', async () => {
+      const tab = await context.newPage()
+      await tab.goto(page, { waitUntil: 'load' })
+      const rows = await tab.$$eval('.good-to-know tbody tr', (rows) =>
+        rows.map((row) =>
+          [...row.querySelectorAll('td > span')].map((dot) => {
+            const style = getComputedStyle(dot)
+            return `${style.filter} ${style.dynamicRangeLimit}`
+          }),
+        ),
+      )
+      assert.deepEqual(rows, [
+        ['none no-limit', 'brightness(1.1) no-limit'],
+        ['none no-limit', 'none standard'],
+      ])
+      await tab.close()
+    })
+
+    test('the HDR switch turns every brighter colour plain, shows it, and stays off after a reload', async () => {
+      const tab = await context.newPage()
+      await tab.goto(page, { waitUntil: 'load' })
+      const lit = await bright(tab)
+      assert.equal(lit, await tab.locator('[class*="bg-hdr-"]').count())
+
+      const button = tab.getByRole('button', { name: /HDR/ })
+      const track = () =>
+        tab.$eval('[data-toggle="glow"] > span', (track) => {
+          const style = getComputedStyle(track)
+          return `${style.backgroundColor} ${style.justifyContent}`
+        })
+      const on = await track()
+      await button.click()
+      assert.equal(await button.getAttribute('aria-pressed'), 'false')
+      assert.notEqual(await track(), on, 'the switch looks the same on and off')
+      assert.equal(await bright(tab), 0)
+      assert.equal(await tab.getByText(OFF).isVisible(), true)
+
+      await tab.reload({ waitUntil: 'load' })
+      assert.equal(await bright(tab), 0)
+      await button.click()
+      assert.equal(await bright(tab), lit)
+      await tab.close()
+    })
+
+    test('What 2x means: the level slider swaps the tile and its readout follows', async () => {
       const tab = await context.newPage()
       await tab.goto(page, { waitUntil: 'load' })
       const tile = () =>
@@ -89,21 +164,10 @@ for (const [index, { name, engine, glows }] of ENGINES.entries()) {
       await tab.locator('#room-level').fill('3.5')
       assert.notEqual(await tile(), twice)
       assert.equal(await tab.textContent('#room-swatch'), '3,5x')
-      assert.equal(await tab.textContent('#room-out'), '1,81 stops above white, asks for 711 nits')
-
-      await tab.selectOption('#calc-screen', { label: 'DisplayHDR 400' })
       assert.equal(
-        await tab.textContent('#calc-out'),
-        'Room for 2x, 1 stop above white, to a 400-nit peak: 2x fits; 3x, 4x and 5x are brought down to the peak.',
+        await tab.textContent('#room-out'),
+        '1,81 stops above white, 711 nits in the file',
       )
-      await tab.getByLabel('Whole screen').check()
-      assert.match(await tab.textContent('#calc-out'), /^Room for 1,6x/)
-
-      const bars = () =>
-        tab.$$eval('.ramp', (ramps) => ramps.map((ramp) => getComputedStyle(ramp).backgroundImage))
-      assert.equal(new Set(await bars()).size, 3, 'clipped, scaled and rolled off look alike')
-      await tab.locator('#sim-room').fill('5')
-      assert.equal(new Set(await bars()).size, 1, '5x sky-400 fits in 5x, yet the bars differ')
       await tab.close()
     })
   })
