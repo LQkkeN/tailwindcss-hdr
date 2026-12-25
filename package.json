@@ -1,0 +1,55 @@
+{
+  "name": "tailwindcss-hdr",
+  "version": "0.1.0",
+  "description": "Tailwind CSS colours that turn up to twice as bright on HDR screens in dark mode, and stay as they are everywhere else.",
+  "keywords": [
+    "tailwindcss",
+    "tailwindcss-plugin",
+    "hdr",
+    "high-dynamic-range",
+    "colors"
+  ],
+  "license": "MIT",
+  "homepage": "https://lqkken.github.io/tailwindcss-hdr/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LQkkeN/tailwindcss-hdr.git"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.11"
+  },
+  "scripts": {
+    "test": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include=src/** test/*.test.js",
+    "test:integration": "node --test test/integration/*.test.js",
+    "test:browser": "node --test --test-timeout=60000 test/browser/*.test.js",
+    "lint": "prettier --check .",
+    "site": "node site/build.js",
+    "check": "npm run lint && npm test && npm run site",
+    "knip": "knip",
+    "mutate": "stryker run"
+  },
+  "peerDependencies": {
+    "tailwindcss": ">=4.1.18"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/tap-runner": "10.1.1",
+    "@tailwindcss/cli": "4.3.5",
+    "knip": "6.56.2",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3",
+    "tailwindcss": "4.3.5"
+  },
+  "prettier": {
+    "semi": false,
+    "singleQuote": true
+  }
+}
