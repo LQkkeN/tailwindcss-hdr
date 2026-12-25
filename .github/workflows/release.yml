@@ -1,0 +1,66 @@
+name: Release
+
+# A signed tag pushed by the maintainer; one job checks it, the next publishes.
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+jobs:
+  check:
+    name: Check the tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          package-manager-cache: false # one written by another run must not reach a release
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - name: The tag, package.json and the changelog name the same version
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          package=$(jq -r .version package.json)
+          [ "$package" = "$version" ] || {
+            echo "The tag says $version, but package.json says $package."
+            exit 1
+          }
+          grep -qF "## [$version] - " CHANGELOG.md || {
+            echo "CHANGELOG.md has no '## [$version] - YYYY-MM-DD' heading."
+            exit 1
+          }
+
+  release:
+    name: Publish to npm
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write # the GitHub release
+      id-token: write # trusted publishing: no npm token is stored anywhere
+    # No npm ci here: no dependency code runs beside the publishing token.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26' # the runner's own npm 10 can't publish through trusted publishing
+          package-manager-cache: false
+      - run: npm publish
+      - name: A GitHub release with the version's changelog section
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          awk -v version="$version" -f .github/release-notes.awk CHANGELOG.md >"$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "tailwindcss-hdr $version" \
+            --notes-file "$RUNNER_TEMP/notes.md"

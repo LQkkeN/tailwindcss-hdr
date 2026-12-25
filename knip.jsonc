@@ -1,0 +1,12 @@
+{
+  "entry": [
+    // Read by site/build.js, not imported.
+    "site/site.{css,js}",
+    // Found by TypeScript beside src/index.js, which package.json exports.
+    "src/index.d.ts",
+  ],
+  // Templates for separate projects the integration harness installs.
+  "ignore": ["test/integration/fixtures/**"],
+  // Its entry pattern, test/**, hides dead helpers; the npm scripts name the test files.
+  "node": false,
+}

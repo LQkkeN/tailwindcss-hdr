@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>tailwindcss-hdr</title>
+    <meta
+      name="description"
+      content="A Tailwind CSS v4 plugin: bg-hdr-{color} is bg-{color}, twice as bright on an HDR screen in dark mode."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="site.css" />
+    <!-- script -->
+  </head>
+  <body class="bg-zinc-950 text-sm/6 text-zinc-400 antialiased">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-20 focus:rounded-md focus:bg-zinc-100 focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-zinc-950"
+      >Skip to content</a
+    >
+    <header class="border-b border-white/10">
+      <div class="flex items-center gap-4 px-4 py-3 text-sm sm:gap-6 sm:px-6">
+        <a href="index.html" aria-current="page" class="font-mono font-semibold text-zinc-100"
+          >tailwindcss-hdr</a
+        >
+        <a href="https://github.com/LQkkeN/tailwindcss-hdr" class="hover:text-zinc-100">GitHub</a>
+      </div>
+    </header>
+    <main id="main" class="mx-auto max-w-3xl space-y-6 px-6 py-6">
+      <h1 class="sr-only">tailwindcss-hdr</h1>
+      <p class="text-zinc-200">
+        <code>bg-hdr-{color}</code> is <code>bg-{color}</code>, but up to twice as bright on an HDR
+        screen in dark mode. Use it to draw the eye to one thing; it's easy to overdo. Install, use
+        and browser support are in the
+        <a href="https://github.com/LQkkeN/tailwindcss-hdr#readme" class="underline">README</a>.
+      </p>
+
+      <section id="what-2x-means" aria-labelledby="what-2x-means-title" class="explain space-y-3">
+        <h2 id="what-2x-means-title" class="font-semibold text-zinc-100">What 2x means</h2>
+        <p>
+          <code>bg-hdr-white</code> is twice white, not 406 nits: HDR's white, 203 nits (<a
+            href="https://www.itu.int/pub/R-REP-BT.2408"
+            >BT.2408</a
+          >), maps to the screen's paper white, set by its brightness. Drag up from 1x until the
+          swatch stops brightening: that is about your screen's room.
+        </p>
+        <div class="demo row">
+          <span class="swatch bg-white">white</span>
+          <span
+            id="room-swatch"
+            class="swatch room-swatch bg-hdr-white"
+            style="--room-tile: var(--room-200)"
+            >2x</span
+          >
+          <input
+            id="room-level"
+            type="range"
+            min="1"
+            max="5"
+            step="0.25"
+            value="2"
+            aria-label="Level"
+          />
+          <output id="room-out" for="room-level">1 stop above white, asks for 406 nits</output>
+          <p class="w-full hdr:hidden">
+            No HDR on this screen or in this browser, so both swatches look the same.
+          </p>
+        </div>
+
+        <div>
+          <h3>Room, counted in stops</h3>
+          <p>
+            Room is peak over white; headroom counts it in stops, one per doubling (<a
+              href="https://www.w3.org/TR/css-color-hdr-1/#introducing-headroom"
+              >CSS Color HDR</a
+            >). It shrinks as the brightness rises, and a rated peak holds only on a small patch:
+            <a href="https://displayhdr.org/performance-criteria/">DisplayHDR</a>, whose minimums
+            the calculator uses, measures it on 8&nbsp;% of the screen. Room is light, not gamut: P3
+            adds saturation, not light.
+          </p>
+        </div>
+        <div class="demo">
+          <div class="row">
+            <select id="calc-screen" aria-label="Screen">
+              <option data-patch="400" data-full="320">DisplayHDR 400</option>
+              <option data-patch="600" data-full="350">DisplayHDR 600</option>
+              <option data-patch="1000" data-full="600" selected>DisplayHDR 1000</option>
+              <option data-patch="400" data-full="250">DisplayHDR True Black 400</option>
+              <option data-patch="1000" data-full="500">DisplayHDR True Black 1000</option>
+            </select>
+            <label><input id="calc-full" type="checkbox" /> Whole screen</label>
+            <span class="slider">
+              <label for="calc-white">White</label>
+              <input id="calc-white" type="range" min="80" max="500" step="10" value="200" />
+              <output id="calc-white-out" for="calc-white">200 nits</output>
+            </span>
+          </div>
+          <div class="track" aria-hidden="true">
+            <span id="calc-band" class="track-room"></span>
+            <span class="track-level" style="--stops: 1">2x</span>
+            <span class="track-level" style="--stops: 1.585">3x</span>
+            <span class="track-level" style="--stops: 2">4x</span>
+            <span class="track-level" style="--stops: 2.322">5x</span>
+          </div>
+          <div class="track-scale" aria-hidden="true">
+            <span style="--stops: 0">white</span><span style="--stops: 1">1 stop</span
+            ><span style="--stops: 2">2 stops</span><span style="--stops: 3">3 stops</span>
+          </div>
+          <output id="calc-out" for="calc-screen calc-full calc-white"></output>
+        </div>
+
+        <div>
+          <h3>Tone mapping</h3>
+          <p>
+            When a colour asks for more than the room, clipping cuts each channel and shifts the
+            hue, scaling dims the whole colour and keeps its hue, and a roll-off compresses the
+            brightest tones (<a href="https://www.itu.int/pub/R-REP-BT.2408">BT.2408</a>).
+          </p>
+        </div>
+        <div class="demo">
+          <div class="row">
+            <select id="sim-colour" aria-label="Colour">
+              <option>white</option>
+              <option selected>sky-400</option>
+              <option>rose-500</option>
+              <option>amber-400</option>
+              <option>violet-500</option>
+              <option>emerald-500</option>
+            </select>
+            <span class="slider">
+              <label for="sim-room">Room</label>
+              <input id="sim-room" type="range" min="1" max="5" step="0.1" value="2" />
+              <output id="sim-room-out" for="sim-room">2x</output>
+            </span>
+          </div>
+          <dl class="ramps" aria-hidden="true">
+            <div>
+              <dt>Clipped</dt>
+              <dd><span class="ramp" data-method="clip"></span></dd>
+            </div>
+            <div>
+              <dt>Scaled</dt>
+              <dd><span class="ramp" data-method="scale"></span></dd>
+            </div>
+            <div>
+              <dt>Rolled off</dt>
+              <dd><span class="ramp" data-method="roll-off"></span></dd>
+            </div>
+          </dl>
+          <output id="sim-out" for="sim-colour sim-room"></output>
+        </div>
+        <p>
+          <code>@media (dynamic-range: high)</code> says a screen can go brighter than white, not by
+          how much: no browser tells a page its room, as that would expose the current viewing
+          conditions (<a href="https://www.w3.org/TR/css-color-hdr-1/#privacy">CSS Color HDR</a>).
+        </p>
+        <!-- explainer-data -->
+      </section>
+    </main>
+    <footer class="border-t border-white/10">
+      <p class="px-6 py-6 text-xs text-zinc-400">
+        <a
+          href="https://github.com/LQkkeN/tailwindcss-hdr/blob/HEAD/LICENSE"
+          class="underline hover:text-zinc-200"
+          >MIT licence</a
+        >. Not affiliated with or endorsed by Tailwind Labs; Tailwind CSS is a trademark of Tailwind
+        Labs Inc.
+      </p>
+    </footer>
+  </body>
+</html>

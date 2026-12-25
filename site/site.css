@@ -1,0 +1,140 @@
+@import 'tailwindcss' source('./');
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@plugin '../src/index.js';
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-zinc-100);
+    outline-offset: 2px;
+  }
+  p > code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    white-space: nowrap;
+    color: var(--color-zinc-100);
+  }
+}
+
+html {
+  color-scheme: only dark;
+}
+.explain h3 {
+  font-weight: 500;
+  color: var(--color-zinc-200);
+}
+.explain p > a {
+  color: var(--color-zinc-200);
+  text-decoration: underline;
+}
+.demo {
+  display: grid;
+  gap: 0.5rem;
+  border-radius: 0.375rem;
+  background: var(--color-zinc-900);
+  padding: 0.75rem 1rem;
+  font-size: var(--text-xs);
+  line-height: 1rem;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.slider {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-width: 15rem;
+}
+.demo output {
+  color: var(--color-zinc-200);
+}
+.demo input,
+.demo select {
+  accent-color: var(--color-zinc-300);
+}
+.demo select {
+  border-radius: 0.25rem;
+  background: var(--color-zinc-800);
+  padding: 0.125rem 0.375rem;
+  color: var(--color-zinc-200);
+}
+.demo input[type='range'] {
+  flex: 1;
+  min-width: 8rem;
+  max-width: 14rem;
+}
+.swatch {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 2rem;
+  border-radius: 0.375rem;
+  color: var(--color-zinc-900);
+  font-weight: 500;
+  forced-color-adjust: none;
+}
+.track,
+.track-scale {
+  position: relative;
+  margin-inline: 1.75rem;
+}
+.track {
+  height: 1.25rem;
+  border-radius: 0.25rem;
+  background: var(--color-zinc-800);
+  forced-color-adjust: none;
+}
+.track-room {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-radius: 0.25rem;
+  background: var(--color-zinc-600);
+}
+.track-level,
+.track-scale > span {
+  position: absolute;
+  left: calc(var(--stops) / 3 * 100%);
+  translate: -50%;
+  white-space: nowrap;
+}
+.track-level {
+  top: 0;
+  color: var(--color-zinc-100);
+}
+.track-scale {
+  height: 1rem;
+  color: var(--color-zinc-400);
+}
+.ramps {
+  display: grid;
+  gap: 0.25rem;
+}
+.ramps > div {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  align-items: center;
+}
+.ramps dt {
+  color: var(--color-zinc-300);
+}
+.ramp {
+  display: block;
+  height: 1rem;
+  border-radius: 0.25rem;
+  forced-color-adjust: none;
+}
+
+/* Inside the plugin's gate, or a screen without HDR would draw this tile. */
+@media screen and (dynamic-range: high) and (forced-colors: none) {
+  @supports (dynamic-range-limit: no-limit) {
+    .dark .room-swatch {
+      background-image: var(--room-tile), none;
+    }
+  }
+}
