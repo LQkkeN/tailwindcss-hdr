@@ -6,6 +6,28 @@ Notable changes for users of tailwindcss-hdr. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- A `background-image`, `background-size` or `background-origin` class beside
+  `bg-hdr-{color}`, such as `bg-none` or `bg-cover`, wins under every dark
+  variant, as it did under the default one; under a class-based variant such as
+  `&:is(.dark *)`, `bg-hdr-{color}` used to win.
+- The plugin adds one rule to the base layer, which tells every element on an
+  HDR screen whether it is in dark mode. The brighter colour needs it on the
+  page: it comes with the stylesheet that holds the `@plugin` line, so a class
+  in a stylesheet that only `@reference`s that one turns brighter only on a page
+  that loads it too.
+- Outside dark mode on HDR screens, browsers without `revert-rule`, before
+  Chrome 148 and Safari 27, drop a background image, size or origin that
+  `bg-hdr-{color}` outranks on the same element: one from a lower layer, or
+  any when the class has a variant or `!`. `dark:bg-hdr-{color}` is not
+  affected.
+
+### Fixed
+
+- Pseudo-elements, such as `after:bg-hdr-red-500`, turn brighter under a
+  class-based dark mode, such as `&:where(.dark, .dark *)` or `&:is(.dark *)`.
+
 ## [0.1.0] - 2026-12-25
 
 ### Added

@@ -33,10 +33,31 @@ test('bg-hdr-* is the plain colour, and the glow on HDR screens in dark mode', a
   background-color: oklch(63.7% 0.237 25.331);
   @media screen and (dynamic-range: high) and (forced-colors: none) {
     @supports (dynamic-range-limit: no-limit) {
-      @media (prefers-color-scheme: dark) {
-        background-image: url(<tile>), none;
-        background-size: calc(100% + 1px) calc(100% + 1px);
-        background-origin: border-box;
+      --tw-hdr-image: url(<tile>), var(--tw-hdr-none);
+      background-image: var(--tw-hdr-image, revert-rule);
+      background-size: var(--tw-hdr-size, revert-rule);
+      background-origin: var(--tw-hdr-origin, revert-rule);
+    }
+  }
+}`,
+  )
+})
+
+test('every element on an HDR screen says whether it is in dark mode', async () => {
+  assert.equal(
+    await generate([], { base: true }),
+    `@layer base {
+  @media screen and (dynamic-range: high) and (forced-colors: none) {
+    @supports (dynamic-range-limit: no-limit) {
+      * {
+        --tw-hdr-none: initial;
+        --tw-hdr-size: initial;
+        --tw-hdr-origin: initial;
+        @media (prefers-color-scheme: dark) {
+          --tw-hdr-none: none;
+          --tw-hdr-size: calc(100% + 1px) calc(100% + 1px);
+          --tw-hdr-origin: border-box;
+        }
       }
     }
   }
@@ -51,7 +72,7 @@ test('bg-hdr-* sets the colour outside the gate and only the glow inside it', as
     assert.equal(found.length, candidates.length * 2)
     for (const { selector, atRules, declarations } of found) {
       const gated = atRules.some((atRule) => atRule.includes('dynamic-range:high'))
-      const glow = ['background-image', 'background-size', 'background-origin']
+      const glow = ['--tw-hdr-image', 'background-image', 'background-size', 'background-origin']
       const inside = selector.includes('f008') ? ['background-image'] : glow
       assert.deepEqual(Object.keys(declarations), gated ? inside : ['background-color'], selector)
     }
@@ -82,9 +103,7 @@ test('a see-through colour is the plain colour, and undoes a glow beneath it', a
   background-color: #f008;
   @media screen and (dynamic-range: high) and (forced-colors: none) {
     @supports (dynamic-range-limit: no-limit) {
-      @media (prefers-color-scheme: dark) {
-        background-image: none;
-      }
+      background-image: var(--tw-hdr-none, revert-rule);
     }
   }
 }`,
@@ -180,11 +199,21 @@ test('only --color-* is an alias, so a prefixed or look-alike variable stays pla
 
 test('the glow follows a class-based dark mode', async () => {
   assert.match(
-    await generate(['bg-hdr-red-500'], {
+    await generate([], {
       css: `${THEME}\n@custom-variant dark (&:where(.dark, .dark *));`,
+      base: true,
     }),
-    /@supports \(dynamic-range-limit: no-limit\) \{\n\s+&:where\(\.dark, \.dark \*\) \{/,
+    /\* \{\n(\s+--tw-hdr-\w+: initial;\n){3}\s+&:where\(\.dark, \.dark \*\) \{\n\s+--tw-hdr-none: none;/,
   )
+})
+
+test('a pseudo-element inherits dark mode from its element, as no dark selector can follow it', async () => {
+  const css = await generate(['after:bg-hdr-red-500'], {
+    css: `${THEME}\n@custom-variant dark (&:is(.dark *));`,
+  })
+  const rule = rules(css).find(({ declarations }) => declarations['background-image'])
+  assert.equal(rule.selector, String.raw`.after\:bg-hdr-red-500::after`)
+  assert.match(rule.declarations['--tw-hdr-image'], /,var\(--tw-hdr-none\)$/)
 })
 
 test('a state class glows in that state when it is written in the hdr- form', async () => {
@@ -195,7 +224,8 @@ test('a state class glows in that state when it is written in the hdr- form', as
 
 test('! makes the glow important too', async () => {
   const css = await generate(['!bg-hdr-red-500'], { css: THEME })
-  assert.match(css, /background-image: url\(<tile>\), none !important/)
+  assert.match(css, /--tw-hdr-image: url\(<tile>\), var\(--tw-hdr-none\) !important;/)
+  assert.match(css, /background-image: var\(--tw-hdr-image, revert-rule\) !important;/)
 })
 
 test('hdr: applies anything else on HDR screens', async () => {

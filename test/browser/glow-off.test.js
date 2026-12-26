@@ -3,13 +3,16 @@ import assert from 'node:assert/strict'
 import { after, describe, test } from 'node:test'
 import {
   CLASS_DARK,
+  CLASS_DARK_DESCENDANTS,
   LARGE,
   MEDIA_DARK,
+  OTHER_IMAGES,
   assertMatches,
   closeBrowsers,
   eachCase,
   skipOnHdrMac,
   stylesheet,
+  ungate,
   useTwins,
 } from './helpers.js'
 
@@ -31,7 +34,13 @@ const GLOW_OFF = [
   { name: 'Firefox', engine: 'firefox', context: { colorScheme: 'dark' } },
 ]
 
-const sheets = [await stylesheet(MEDIA_DARK), await stylesheet(CLASS_DARK), await stylesheet(LARGE)]
+const sheets = [
+  await stylesheet(MEDIA_DARK),
+  await stylesheet(CLASS_DARK),
+  await stylesheet(CLASS_DARK_DESCENDANTS),
+  await stylesheet(OTHER_IMAGES),
+  await stylesheet(LARGE),
+]
 after(closeBrowsers)
 
 // Before any describe: the runner starts registered suites at the first await.
@@ -59,4 +68,12 @@ for (const [index, { name, engine, context, hdrScreen = false }] of GLOW_OFF.ent
       eachCase(sheet, twins, ({ glow, plain }) => assertMatches(glow, plain))
     })
   }
+}
+
+// Forced open, as WebKit opens the gate only on an HDR screen, which CI lacks.
+for (const sheet of sheets) {
+  describe(`WebKit with the gate forced open, in light mode${sheet.name}`, () => {
+    const twins = useTwins('webkit', { colorScheme: 'light' }, ungate(sheet))
+    eachCase(sheet, twins, ({ glow, plain }) => assertMatches(glow, plain))
+  })
 }

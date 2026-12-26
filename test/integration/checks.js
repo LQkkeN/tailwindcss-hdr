@@ -9,8 +9,9 @@ const HDR_GATE = [
   '@media screen and (dynamic-range: high) and (forced-colors: none)',
   '@supports (dynamic-range-limit: no-limit)',
 ]
+// Where every element gets its dark mode values.
 const DARK = {
-  media: { atRules: ['@media (prefers-color-scheme: dark)'], selector: '' },
+  media: { atRules: ['@media (prefers-color-scheme: dark)'], selector: '*' },
   class: { atRules: [], selector: ':where(.dark, .dark *)' },
 }
 const HOVER = '@media (hover: hover)'
@@ -20,23 +21,21 @@ export function checkOutput(title, css, { dir, dark }) {
   const all = rules(css)
   const theme = readFileSync(join(dir, 'node_modules/tailwindcss/theme.css'), 'utf8')
   const color = (name) => tidy(new RegExp(`--color-${name}:([^;]+);`).exec(theme)[1])
-  const glowGate = [...HDR_GATE, ...DARK[dark].atRules]
-  const darkSelector = DARK[dark].selector
 
   describe(title, () => {
     test('bg-hdr- is the plain colour on every screen, and glows only inside the gate', () => {
       const name = '.bg-hdr-emerald-500'
-      assert.deepEqual(placesOf(all, name), [place([], name), place(glowGate, name + darkSelector)])
+      assert.deepEqual(placesOf(all, name), [place([], name), place(HDR_GATE, name)])
       assert.deepEqual(declarationsAt(all, [], name), { 'background-color': color('emerald-500') })
-      assertBackgroundGlow(declarationsAt(all, glowGate, name + darkSelector))
+      assertBackgroundGlow(declarationsAt(all, HDR_GATE, name))
     })
 
     test('a see-through colour has no glow, and undoes one beneath it inside the gate', () => {
       const name = String.raw`.bg-hdr-sky-400\/50`
-      assert.deepEqual(placesOf(all, name), [place([], name), place(glowGate, name + darkSelector)])
+      assert.deepEqual(placesOf(all, name), [place([], name), place(HDR_GATE, name)])
       assert.deepEqual(Object.keys(declarationsAt(all, [], name)), ['background-color'])
-      assert.deepEqual(declarationsAt(all, glowGate, name + darkSelector), {
-        'background-image': 'none',
+      assert.deepEqual(declarationsAt(all, HDR_GATE, name), {
+        'background-image': 'var(--tw-hdr-none,revert-rule)',
       })
     })
 
@@ -44,14 +43,34 @@ export function checkOutput(title, css, { dir, dark }) {
       const name = String.raw`.hover\:bg-hdr-rose-800`
       assert.deepEqual(placesOf(all, name), [
         place([HOVER], `${name}:hover`),
-        place([HOVER, ...glowGate], `${name}:hover${darkSelector}`),
+        place([HOVER, ...HDR_GATE], `${name}:hover`),
       ])
       assert.deepEqual(declarationsAt(all, [HOVER], `${name}:hover`), {
         'background-color': color('rose-800'),
       })
-      assertBackgroundGlow(
-        declarationsAt(all, [HOVER, ...glowGate], `${name}:hover${darkSelector}`),
+      assertBackgroundGlow(declarationsAt(all, [HOVER, ...HDR_GATE], `${name}:hover`))
+    })
+
+    test('every element inside the gate holds the tile size and origin, and a none layer, in dark mode only', () => {
+      const off = all.filter(({ declarations }) => declarations['--tw-hdr-none'] === 'initial')
+      const on = all.filter(({ declarations }) => declarations['--tw-hdr-none'] === 'none')
+      assert.deepEqual(off.map(placeOf), [place(HDR_GATE, '*')])
+      assert.deepEqual(off[0].declarations, {
+        '--tw-hdr-none': 'initial',
+        '--tw-hdr-size': 'initial',
+        '--tw-hdr-origin': 'initial',
+      })
+      const darkAt = [...HDR_GATE, ...DARK[dark].atRules]
+      assert.deepEqual(on.map(placeOf), [place(darkAt, DARK[dark].selector)])
+      assert.ok(
+        all.indexOf(off[0]) < all.indexOf(on[0]),
+        'the dark values come before the initial ones',
       )
+      assert.deepEqual(on[0].declarations, {
+        '--tw-hdr-none': 'none',
+        '--tw-hdr-size': tidy('calc(100% + 1px) calc(100% + 1px)'),
+        '--tw-hdr-origin': 'border-box',
+      })
     })
 
     test('hdr: applies only inside the gate, without dark mode', () => {
@@ -70,6 +89,8 @@ function placesOf(all, name) {
     .map(({ atRules, selector }) => [...atRules, selector].join(' > '))
 }
 
+const placeOf = ({ atRules, selector }) => place(atRules, selector)
+
 function place(atRules, selector) {
   return [...atRules, selector].map(tidy).join(' > ')
 }
@@ -81,17 +102,18 @@ function declarationsAt(all, atRules, selector) {
   return rule.declarations
 }
 
-function assertBackgroundGlow({ 'background-image': image, ...rest }) {
+function assertBackgroundGlow({ '--tw-hdr-image': image, ...rest }) {
   const [tile] = tiles(image)
-  assert.ok(tile, `no PNG data URI in background-image: ${image}`)
-  assert.match(image, /,none$/, 'the tile has lost its none layer')
+  assert.ok(tile, `no PNG data URI in --tw-hdr-image: ${image}`)
+  assert.match(image, /,var\(--tw-hdr-none\)$/, 'the tile has lost its none layer')
   const { chunks, header } = readPng(Buffer.from(tile, 'base64'))
   assert.equal(header[8], 16, 'the tile is not 16-bit')
   assert.equal(header[9], 2, 'the tile is not RGB')
   const cicp = chunks.find((chunk) => chunk.type === 'cICP')?.data
   assert.deepEqual([...(cicp ?? [])], [9, 16, 0, 1], 'the tile is not Rec. 2020 PQ (cICP 9/16/0/1)')
   assert.deepEqual(rest, {
-    'background-size': tidy('calc(100% + 1px) calc(100% + 1px)'),
-    'background-origin': 'border-box',
+    'background-image': 'var(--tw-hdr-image,revert-rule)',
+    'background-size': 'var(--tw-hdr-size,revert-rule)',
+    'background-origin': 'var(--tw-hdr-origin,revert-rule)',
   })
 }

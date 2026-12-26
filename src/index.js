@@ -11,10 +11,12 @@ const HDR_SCREEN = '@media screen and (dynamic-range: high) and (forced-colors: 
 // Safari parses dynamic-range-limit only where it renders HDR images.
 const HDR_IMAGES = '@supports (dynamic-range-limit: no-limit)'
 
-// Drawn once, as browsers apply dynamic-range-limit only then; 1px over absorbs WebKit's snapping.
-const ONE_TILE = {
-  'background-size': 'calc(100% + 1px) calc(100% + 1px)',
-  'background-origin': 'border-box',
+// Set on each element in dark mode, for its pseudo-elements: no dark selector can follow ::after.
+const DARK_VALUES = {
+  '--tw-hdr-none': 'none',
+  // A single tile over the border box gets dynamic-range-limit; 1px over absorbs WebKit's snapping.
+  '--tw-hdr-size': 'calc(100% + 1px) calc(100% + 1px)',
+  '--tw-hdr-origin': 'border-box',
 }
 
 export default plugin.withOptions(({ brightness = 2 } = {}) => {
@@ -26,7 +28,7 @@ export default plugin.withOptions(({ brightness = 2 } = {}) => {
   return (api) => hdr(api, brightness)
 })
 
-function hdr({ matchUtilities, addVariant, theme, config }, brightness) {
+function hdr({ addBase, matchUtilities, addVariant, theme, config }, brightness) {
   const colors = themeColors(theme, config)
 
   matchUtilities(
@@ -38,18 +40,26 @@ function hdr({ matchUtilities, addVariant, theme, config }, brightness) {
     { values: colors, type: ['color', 'any'], modifiers: withoutFunctions(theme('opacity')) },
   )
 
-  addVariant('hdr', { [HDR_SCREEN]: { [HDR_IMAGES]: '@slot' } })
+  // `initial` keeps a light island from inheriting the dark mode around it.
+  const elsewhere = Object.fromEntries(Object.keys(DARK_VALUES).map((name) => [name, 'initial']))
+  addBase(insideTheGate({ '*': { ...elsewhere, '@variant dark': DARK_VALUES } }))
+  addVariant('hdr', insideTheGate('@slot'))
 }
 
 function bgHdr(brightness, theme) {
   return (value, { modifier }) => {
     const color = resolveAlias(value, theme)
     const glow = glowOf(color, modifier, brightness)
-    // `none` undoes a glow beneath, as hover:bg-hdr-red-500/50 over bg-hdr-red-500 needs.
     const declarations = glow
-      ? { 'background-image': glow, ...ONE_TILE }
-      : { 'background-image': 'none' }
-    return { 'background-color': value, ...whereItGlows(declarations) }
+      ? {
+          '--tw-hdr-image': glow,
+          'background-image': orRevert('--tw-hdr-image'),
+          'background-size': orRevert('--tw-hdr-size'),
+          'background-origin': orRevert('--tw-hdr-origin'),
+        }
+      : // `none` undoes a glow beneath, as hover:bg-hdr-red-500/50 over bg-hdr-red-500 needs.
+        { 'background-image': orRevert('--tw-hdr-none') }
+    return { 'background-color': value, ...insideTheGate(declarations) }
   }
 }
 
@@ -93,16 +103,21 @@ function withoutFunctions(map) {
   )
 }
 
-function whereItGlows(declarations) {
-  return { [HDR_SCREEN]: { [HDR_IMAGES]: { '@variant dark': declarations } } }
+function insideTheGate(rule) {
+  return { [HDR_SCREEN]: { [HDR_IMAGES]: rule } }
+}
+
+// Unset outside dark mode, where revert-rule leaves what would apply without the class.
+function orRevert(property) {
+  return `var(${property}, revert-rule)`
 }
 
 // A modifier never glows: the opaque tile would cover the see-through colour.
 function glowOf(color, modifier, brightness) {
   if (modifier !== null) return null
   const tile = hdrImage(color, { brightness })
-  // A none layer stops Chromium cross-fading two glows, which loses the HDR.
-  return tile && `${tile}, none`
+  // A none layer stops Chromium cross-fading glows; unset outside dark mode, and so is the image.
+  return tile && `${tile}, var(--tw-hdr-none)`
 }
 
 // Theme aliases such as `--color-brand: var(--color-indigo-500)`.

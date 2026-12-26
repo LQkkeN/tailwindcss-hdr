@@ -4,10 +4,11 @@ import { crc32, inflateSync } from 'node:zlib'
 import { compile } from 'tailwindcss'
 import hdr from '../src/index.js'
 
-// The CSS Tailwind generates for the candidates, every tile shown as `url(<tile>)` unless `raw`.
+// The CSS Tailwind generates for the candidates, every tile shown as `url(<tile>)` unless `raw`,
+// without the plugin's base rule unless `base`.
 export async function generate(
   candidates,
-  { css = '', plugin = '@plugin "tailwindcss-hdr";', config, raw = false } = {},
+  { css = '', plugin = '@plugin "tailwindcss-hdr";', config, raw = false, base = false } = {},
 ) {
   const input = `${css}\n${plugin}\n${config ? '@config "config";\n' : ''}@tailwind utilities;`
   const compiler = await compile(input, {
@@ -18,9 +19,15 @@ export async function generate(
       return { content: await readFile(path, 'utf8'), base: '/', path: path.pathname }
     },
   })
-  const output = compiler.build(candidates).replace(/^\/\*! tailwindcss .*\*\/\n?/, '')
+  const built = compiler.build(candidates).replace(/^\/\*! tailwindcss .*\*\/\n?/, '')
+  const output = base ? built : built.replace(BASE_RULE, '')
+  if (!base) assert.doesNotMatch(output, /--tw-hdr-\w+: initial/, 'BASE_RULE missed the base rule')
   return (raw ? output : withoutTiles(output)).trim()
 }
+
+// The plugin's own @layer block, known by its selector and first property, to its closing brace.
+const BASE_RULE =
+  /^@layer base \{\n {2}@media screen and \(dynamic-range: high\)[^{]*\{\n {4}@supports [^{]*\{\n {6}\* \{\n {8}--tw-hdr-none: initial;\n[\s\S]*?^\}\n?/m
 
 function withoutTiles(css) {
   return css.replaceAll(/url\("data:image\/png;base64,[A-Za-z0-9+/=]+"\)/g, 'url(<tile>)')

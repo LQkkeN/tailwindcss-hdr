@@ -4,6 +4,8 @@ import {
   AUTO_DARK,
   AUTO_DARK_CLASS,
   CLASS_DARK,
+  CLASS_DARK_DESCENDANTS,
+  CLASS_DARK_ISLAND,
   CSP,
   LARGE,
   MEDIA_DARK,
@@ -23,7 +25,12 @@ const NO_HDR_PAINT =
   "headless WebKit tone-maps the tile on a standard screen, so its screenshots can't show the brighter colour"
 
 const DARK = { colorScheme: 'dark' }
-const sheets = [await stylesheet(MEDIA_DARK), await stylesheet(CLASS_DARK)]
+const sheets = [
+  await stylesheet(MEDIA_DARK),
+  await stylesheet(CLASS_DARK),
+  await stylesheet(CLASS_DARK_DESCENDANTS),
+  await stylesheet(CLASS_DARK_ISLAND),
+]
 const autoDark = [
   [await stylesheet(AUTO_DARK), DARK],
   [await stylesheet(AUTO_DARK_CLASS), { colorScheme: 'light' }],
@@ -49,13 +56,17 @@ const largeSky = await stylesheet({
 })
 after(closeBrowsers)
 
+// In every engine, also where its screenshots can't show the brighter colour.
 function testGlowIsOn({ cases }, twins) {
   test('the glow is on', async () => {
-    const image = await twins().plugin.evaluate(
-      (selector) => getComputedStyle(document.querySelector(selector)).backgroundImage,
-      `#${cases[0].id} > *`,
-    )
-    assert.match(image, /^url\("data:image\/png/)
+    for (const { id, pseudo = null } of cases.filter((entry) => entry.glow === 'brighter')) {
+      const image = await twins().plugin.evaluate(
+        ([selector, pseudo]) =>
+          getComputedStyle(document.querySelector(selector), pseudo).backgroundImage,
+        [`#${id} > *`, pseudo],
+      )
+      assert.match(image, /^url\("data:image\/png/, id)
+    }
   })
 }
 

@@ -93,6 +93,18 @@ workflow publishes the site when CI passes on the tip of `main`.
   also misses Chromium's tone mapping, so with too little room a box one tile
   big comes out dimmer than a wider one (measured in Chromium 156 to 161), and
   Chrome 136 to 140 draw a repeated tile at about 4 % of white (measured).
+- No dark selector, such as `:is(.dark *)`, can follow a pseudo-element, so a
+  dark variant inside the utility, as on `after:bg-hdr-red-500`, gives
+  `::after:is(.dark *)`, which matches nothing (measured;
+  [#6](https://github.com/LQkkeN/tailwindcss-hdr/issues/6)). So a base rule
+  sets the tile's size and origin, and a none layer, on every element in dark
+  mode, for pseudo-elements to inherit, and `initial` elsewhere, so that a
+  light island inherits nothing and each `var()` in the class falls back to
+  `revert-rule`. Setting them on `::before` and `::after` too, as Tailwind's
+  own property reset does, would cut that inheritance (measured). Without
+  `revert-rule`, before Chrome 148 and Safari 27
+  ([MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/revert-rule)),
+  the declarations fall to their initial values outside dark mode.
 
 ## Changelog
 

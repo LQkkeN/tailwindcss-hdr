@@ -95,7 +95,7 @@ test('every class the README prose names builds, and a bg-hdr- one glows unless 
   for (const name of proseClasses) {
     const output = await build(install, name)
     assertBuilds(output, name)
-    if (name.startsWith('bg-hdr-'))
+    if (name.includes('bg-hdr-'))
       assert.equal(output.includes(TILE), !name.includes('/'), `${name} glows wrongly`)
   }
 })
