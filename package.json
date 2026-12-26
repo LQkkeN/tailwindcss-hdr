@@ -1,6 +1,6 @@
 {
   "name": "tailwindcss-hdr",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Tailwind CSS colours that turn up to twice as bright on HDR screens in dark mode, and stay as they are everywhere else.",
   "keywords": [
     "tailwindcss",
