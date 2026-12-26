@@ -84,6 +84,59 @@ export const CLASS_DARK = {
       glow: 'brighter',
       html: '<span class="size-6 rounded-full bg-hdr-emerald-500"></span>',
     },
+    {
+      id: 'after',
+      glow: 'brighter',
+      pseudo: '::after',
+      html: `<span class="size-6 after:block after:size-6 after:rounded-full after:bg-hdr-emerald-500 after:content-['']"></span>`,
+    },
+  ],
+}
+
+// Here .dark itself is not dark, so every element has to carry dark mode for its pseudo-elements.
+export const CLASS_DARK_DESCENDANTS = {
+  ...CLASS_DARK,
+  name: ', with a class-based dark variant for descendants only',
+  variant: '@custom-variant dark (&:is(.dark *));',
+}
+
+// A light island inherits neither the dark mode around it nor the image of the element around it,
+// which `contents` keeps from painting.
+export const CLASS_DARK_ISLAND = {
+  name: ', with a light island inside a class-based dark mode',
+  variant: '@custom-variant dark (&:where(.dark, .dark *):not(.light, .light *));',
+  cases: [
+    ...CLASS_DARK.cases,
+    {
+      id: 'light-island',
+      glow: 'plain',
+      html: `<span class="contents bg-hdr-emerald-500"><span class="light flex gap-3">${CLASS_DARK.cases.map((c) => c.html).join('')}</span></span>`,
+    },
+  ],
+}
+
+// For glow-off.test.js only: there another background image stays as it is, at its own size.
+export const OTHER_IMAGES = {
+  name: ', with another background image',
+  variant: '@layer components { .stripes { background-image: var(--icon); } }',
+  cases: [
+    { id: 'dot', html: '<span class="size-6 rounded-full bg-hdr-emerald-500"></span>' },
+    {
+      id: 'beside',
+      html: '<span class="size-8 border-4 border-transparent bg-hdr-emerald-500 bg-(image:--icon)"></span>',
+    },
+    {
+      id: 'under-a-variant',
+      html: '<span class="size-8 border-4 border-transparent bg-(image:--icon) max-sm:bg-hdr-emerald-500"></span>',
+    },
+    {
+      id: 'from-a-lower-layer',
+      html: '<span class="stripes size-8 border-4 border-transparent bg-hdr-emerald-500"></span>',
+    },
+    {
+      id: 'from-a-lower-layer-see-through',
+      html: '<span class="stripes size-8 border-4 border-transparent bg-hdr-emerald-500/50"></span>',
+    },
   ],
 }
 
@@ -154,6 +207,7 @@ export async function stylesheet({ name, variant, root = '', cases }) {
   const css = await generate(candidates, {
     css: `@import "tailwindcss/theme.css";\n@import "tailwindcss/preflight.css";\n${variant}`,
     raw: true,
+    base: true,
   })
   return { name, root, cases, css }
 }

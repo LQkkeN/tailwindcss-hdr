@@ -52,7 +52,15 @@ A class without a level, such as `bg-hdr-emerald-500`, is 2x by default;
 
 It works in [Chromium 136](https://developer.chrome.com/release-notes/136) or
 [Safari 26.2](https://developer.apple.com/documentation/safari-release-notes/safari-26_2-release-notes)
-or later, only in dark mode.
+or later, only in dark mode. Before Chromium 148 and Safari 27, which lack
+[`revert-rule`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/revert-rule),
+it also drops a background image it outranks on its element outside dark mode,
+such as one from a lower layer.
+
+`bg-hdr-{color}` takes its colour as `@theme` sets it when the CSS is built,
+for the plain colour and the brighter one alike, so a `.dark` or dark `@media`
+rule that changes the colour later doesn't reach it. Name the dark colour
+instead: `bg-primary dark:bg-hdr-blue-400`.
 
 ## Licence
 

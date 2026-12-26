@@ -155,6 +155,10 @@ test('a long colour takes linear time, in the parser and through the plugin', as
   // The trailing _x keeps the alias regex from matching, so it backtracks over the whole fallback.
   const candidate = `bg-hdr-[var(--color-red-500,${'_'.repeat(4 * n)}x)_x]`
   const { ms, result: css } = await cpuMilliseconds(() => generate([candidate]))
-  assert.match(css, /background-image: none/, 'the long alias never reached the plugin')
+  assert.match(
+    css,
+    /background-image: var\(--tw-hdr-none, revert-rule\)/,
+    'the long alias never reached the plugin',
+  )
   assert.ok(ms < 1000, `${Math.round(ms)} ms for a theme alias with a long fallback`)
 })
