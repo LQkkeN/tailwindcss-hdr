@@ -6,6 +6,8 @@ Notable changes for users of tailwindcss-hdr. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-26
+
 ### Changed
 
 - A `background-image`, `background-size` or `background-origin` class beside
