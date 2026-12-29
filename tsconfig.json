@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    "exactOptionalPropertyTypes": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+
+    // Node runs the source as it stands, so only syntax it can strip is allowed.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "module": "nodenext",
+    "noEmit": true,
+    "verbatimModuleSyntax": true,
+
+    // Plain JavaScript is checked as strictly, by its JSDoc types, where it says // @ts-check.
+    "allowJs": true,
+
+    // Playwright's types, and the functions a browser test passes to a page, need the DOM.
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "target": "esnext",
+    "types": ["node"]
+  },
+  "include": ["src", "test", "site", "*.config.js"],
+  // Templates for separate projects the integration harness installs.
+  "exclude": ["test/integration/fixtures"]
+}

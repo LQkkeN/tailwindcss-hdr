@@ -6,6 +6,11 @@ Notable changes for users of tailwindcss-hdr. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- An option the plugin does not have, such as a misspelt `brightnes`, stops the
+  build, as a wrong `brightness` does; it used to be ignored.
+
 ## [0.1.1] - 2026-12-26
 
 ### Changed
