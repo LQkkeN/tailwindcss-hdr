@@ -28,10 +28,10 @@ const NAMES = `
   slategray:708090 slategrey:708090 snow:fffafa springgreen:00ff7f steelblue:4682b4 tan:d2b48c
   teal:008080 thistle:d8bfd8 tomato:ff6347 turquoise:40e0d0 violet:ee82ee wheat:f5deb3 white:ffffff
   whitesmoke:f5f5f5 yellow:ffff00 yellowgreen:9acd32
-`
+`;
 
 export const NAMED_COLORS = new Map(
   NAMES.trim()
     .split(/\s+/)
     .map((entry) => entry.split(':')),
-)
+);

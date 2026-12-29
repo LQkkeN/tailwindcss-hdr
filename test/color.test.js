@@ -1,13 +1,13 @@
-import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import { test } from 'node:test'
-import { parseColor } from '../src/color.js'
-import { NAMED_COLORS } from '../src/named-colors.js'
-import { assertClose } from './helpers.js'
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import { parseColor } from '../src/color.js';
+import { NAMED_COLORS } from '../src/named-colors.js';
+import { assertClose } from './helpers.js';
 
-const SRGB_RED = [0.627404, 0.069097, 0.016391]
+const SRGB_RED = [0.627404, 0.069097, 0.016391];
 // sRGB EOTF of 70/130/180 through the BT.2087 709->2020 matrix, computed by hand.
-const STEELBLUE = [0.131697, 0.214693, 0.42941]
+const STEELBLUE = [0.131697, 0.214693, 0.42941];
 
 test('sRGB red, written every way, is the same Rec. 2020 colour', () => {
   for (const input of [
@@ -50,9 +50,9 @@ test('sRGB red, written every way, is the same Rec. 2020 colour', () => {
     'color(xyz-d65 0.412391 0.212639 0.019331)',
     'color(xyz-d50 0.436066 0.222493 0.013924)',
   ]) {
-    assertClose(parseColor(input).rgb, SRGB_RED, 2e-5)
+    assertClose(parseColor(input).rgb, SRGB_RED, 2e-5);
   }
-})
+});
 
 test('a mid-tone, written every way, is the same Rec. 2020 colour', () => {
   for (const input of [
@@ -73,21 +73,21 @@ test('a mid-tone, written every way, is the same Rec. 2020 colour', () => {
     'color(xyz-d65 0.187454 0.205618 0.461625)',
     'color(xyz-d50 0.177986 0.201324 0.348447)',
   ]) {
-    assertClose(parseColor(input).rgb, STEELBLUE, 2e-5)
+    assertClose(parseColor(input).rgb, STEELBLUE, 2e-5);
   }
-})
+});
 
 test('mid-tones and the other primaries land where BT.2087 puts them', () => {
-  assertClose(parseColor('#808080').rgb, [0.215861, 0.215861, 0.215861])
-  assertClose(parseColor('color(display-p3 0.5 0.5 0.5)').rgb, [0.214041, 0.214041, 0.214041])
-  assertClose(parseColor('#0f0').rgb, [0.3293, 0.9195, 0.088])
-  assertClose(parseColor('hsl(120 100% 50%)').rgb, [0.3293, 0.9195, 0.088])
-  assertClose(parseColor('hsl(2.0944rad 100% 50%)').rgb, [0.3293, 0.9195, 0.088])
-  assertClose(parseColor('hsl(-240 100% 50%)').rgb, [0.3293, 0.9195, 0.088])
-  assertClose(parseColor('hsl(270 100% 75%)').rgb, parseColor('color(srgb 0.75 0.5 1)').rgb)
-  assertClose(parseColor('#00f').rgb, [0.0433, 0.0114, 0.8956])
-  assertClose(parseColor('color(display-p3 0 1 0)').rgb, [0.198597, 0.941777, 0.017602])
-})
+  assertClose(parseColor('#808080').rgb, [0.215861, 0.215861, 0.215861]);
+  assertClose(parseColor('color(display-p3 0.5 0.5 0.5)').rgb, [0.214041, 0.214041, 0.214041]);
+  assertClose(parseColor('#0f0').rgb, [0.3293, 0.9195, 0.088]);
+  assertClose(parseColor('hsl(120 100% 50%)').rgb, [0.3293, 0.9195, 0.088]);
+  assertClose(parseColor('hsl(2.0944rad 100% 50%)').rgb, [0.3293, 0.9195, 0.088]);
+  assertClose(parseColor('hsl(-240 100% 50%)').rgb, [0.3293, 0.9195, 0.088]);
+  assertClose(parseColor('hsl(270 100% 75%)').rgb, parseColor('color(srgb 0.75 0.5 1)').rgb);
+  assertClose(parseColor('#00f').rgb, [0.0433, 0.0114, 0.8956]);
+  assertClose(parseColor('color(display-p3 0 1 0)').rgb, [0.198597, 0.941777, 0.017602]);
+});
 
 test('white is 1 and black is 0 in every channel', () => {
   for (const white of [
@@ -100,136 +100,136 @@ test('white is 1 and black is 0 in every channel', () => {
     'color(xyz-d65 0.950456 1 1.089058)',
     'color(xyz-d50 0.964296 1 0.825105)',
   ]) {
-    assertClose(parseColor(white).rgb, [1, 1, 1], 2e-5)
+    assertClose(parseColor(white).rgb, [1, 1, 1], 2e-5);
   }
   for (const black of ['#000', 'black', 'hwb(0 0% 100%)', 'lab(0 0 0)', 'color(xyz 0 0 0)']) {
-    assertClose(parseColor(black).rgb, [0, 0, 0])
+    assertClose(parseColor(black).rgb, [0, 0, 0]);
   }
-})
+});
 
 test('the 148 CSS named colours are read, and only those', () => {
-  assert.equal(NAMED_COLORS.size, 148)
-  assert.deepEqual(parseColor('tomato'), parseColor('#ff6347'))
-  assert.deepEqual(parseColor(' RebeccaPurple '), parseColor('#663399'))
-  assert.deepEqual(parseColor('grey'), parseColor('gray'))
+  assert.equal(NAMED_COLORS.size, 148);
+  assert.deepEqual(parseColor('tomato'), parseColor('#ff6347'));
+  assert.deepEqual(parseColor(' RebeccaPurple '), parseColor('#663399'));
+  assert.deepEqual(parseColor('grey'), parseColor('gray'));
   for (const name of ['transparent', 'currentcolor', 'canvastext', 'AccentColor', 'tomatoes']) {
-    assert.equal(parseColor(name), null, name)
+    assert.equal(parseColor(name), null, name);
   }
   for (const name of ['constructor', '__proto__', 'toString']) {
-    assert.equal(parseColor(name), null, name)
+    assert.equal(parseColor(name), null, name);
   }
-})
+});
 
 test('wide-gamut colours keep their saturation', () => {
-  assertClose(parseColor('color(display-p3 1 0 0)').rgb, [0.753833, 0.045744, -0.00121], 2e-5)
-})
+  assertClose(parseColor('color(display-p3 1 0 0)').rgb, [0.753833, 0.045744, -0.00121], 2e-5);
+});
 
 test('negative channels mirror positive ones in every curved RGB space', () => {
   for (const space of ['srgb', 'display-p3', 'a98-rgb', 'prophoto-rgb']) {
     for (const value of [0.5, 0.02]) {
-      const positive = parseColor(`color(${space} ${value} 0 0)`).rgb
-      const negative = parseColor(`color(${space} -${value} 0 0)`).rgb
+      const positive = parseColor(`color(${space} ${value} 0 0)`).rgb;
+      const negative = parseColor(`color(${space} -${value} 0 0)`).rgb;
       assertClose(
         negative,
         positive.map((channel) => -channel),
         1e-6,
-      )
+      );
     }
   }
-})
+});
 
 test('colours the browsers paint differently are not read', () => {
-  assert.equal(parseColor('color(rec2020 1 0 0)'), null)
-  assert.equal(parseColor('color(rec2020 0.5 0.5 0.5)'), null)
-  assert.equal(parseColor('hwb(30 -100% -50%)'), null)
-  assert.equal(parseColor('hwb(120 -50% 30%)'), null)
-  assert.equal(parseColor('hwb(0 150% 50%)'), null)
-  assert.equal(parseColor('hwb(0 100% 300%)'), null)
-  assert.equal(parseColor('hwb(0 50% -50%)'), null)
-  assert.equal(parseColor('hsl(0 200% 30%)'), null)
-  assert.equal(parseColor('hsla(0, 300%, 120%, 1)'), null)
-  assert.equal(parseColor('hsl(30 400% -2%)'), null)
-})
+  assert.equal(parseColor('color(rec2020 1 0 0)'), null);
+  assert.equal(parseColor('color(rec2020 0.5 0.5 0.5)'), null);
+  assert.equal(parseColor('hwb(30 -100% -50%)'), null);
+  assert.equal(parseColor('hwb(120 -50% 30%)'), null);
+  assert.equal(parseColor('hwb(0 150% 50%)'), null);
+  assert.equal(parseColor('hwb(0 100% 300%)'), null);
+  assert.equal(parseColor('hwb(0 50% -50%)'), null);
+  assert.equal(parseColor('hsl(0 200% 30%)'), null);
+  assert.equal(parseColor('hsla(0, 300%, 120%, 1)'), null);
+  assert.equal(parseColor('hsl(30 400% -2%)'), null);
+});
 
 test('rgb() and hsl() out of range read as the browsers paint them', () => {
-  assert.deepEqual(parseColor('rgb(300 -20 0)'), parseColor('rgb(255 0 0)'))
-  assert.deepEqual(parseColor('hsl(0 -50% 50%)'), parseColor('hsl(0 0% 50%)'))
-  assert.deepEqual(parseColor('hsl(0 100% 150%)'), parseColor('hsl(0 100% 100%)'))
-  assert.deepEqual(parseColor('hsl(0 100% -50%)'), parseColor('hsl(0 100% 0%)'))
-})
+  assert.deepEqual(parseColor('rgb(300 -20 0)'), parseColor('rgb(255 0 0)'));
+  assert.deepEqual(parseColor('hsl(0 -50% 50%)'), parseColor('hsl(0 0% 50%)'));
+  assert.deepEqual(parseColor('hsl(0 100% 150%)'), parseColor('hsl(0 100% 100%)'));
+  assert.deepEqual(parseColor('hsl(0 100% -50%)'), parseColor('hsl(0 100% 0%)'));
+});
 
 test('hwb() whose whiteness and blackness add up to 100 % or more is grey', () => {
-  assert.deepEqual(parseColor('hwb(0 60% 60%)'), parseColor('color(srgb 0.5 0.5 0.5)'))
+  assert.deepEqual(parseColor('hwb(0 60% 60%)'), parseColor('color(srgb 0.5 0.5 0.5)'));
   assertClose(
     parseColor('hwb(30 70% 50%)').rgb,
     parseColor('color(srgb 0.583333 0.583333 0.583333)').rgb,
-  )
-})
+  );
+});
 
 test('lab, lch, oklab and oklch clamp lightness and negative chroma, as CSS says', () => {
-  assert.deepEqual(parseColor('lab(110% 0 0)'), parseColor('lab(100 0 0)'))
-  assert.deepEqual(parseColor('lab(-5 0 0)'), parseColor('lab(0 0 0)'))
-  assert.deepEqual(parseColor('lch(110 0 0)'), parseColor('lch(100 0 0)'))
-  assert.deepEqual(parseColor('lch(50 -10 30)'), parseColor('lch(50 0 30)'))
-  assert.deepEqual(parseColor('oklab(150% 0 0)'), parseColor('oklab(1 0 0)'))
-  assert.deepEqual(parseColor('oklch(-1 0 0)'), parseColor('oklch(0 0 0)'))
-  assert.deepEqual(parseColor('oklch(50% -0.1 0)'), parseColor('oklch(50% 0 0)'))
-})
+  assert.deepEqual(parseColor('lab(110% 0 0)'), parseColor('lab(100 0 0)'));
+  assert.deepEqual(parseColor('lab(-5 0 0)'), parseColor('lab(0 0 0)'));
+  assert.deepEqual(parseColor('lch(110 0 0)'), parseColor('lch(100 0 0)'));
+  assert.deepEqual(parseColor('lch(50 -10 30)'), parseColor('lch(50 0 30)'));
+  assert.deepEqual(parseColor('oklab(150% 0 0)'), parseColor('oklab(1 0 0)'));
+  assert.deepEqual(parseColor('oklch(-1 0 0)'), parseColor('oklch(0 0 0)'));
+  assert.deepEqual(parseColor('oklch(50% -0.1 0)'), parseColor('oklch(50% 0 0)'));
+});
 
 test('greys and near-blacks follow the curve of their colour space', () => {
-  assertClose(parseColor('#0a0a0a').rgb, [0.003035, 0.003035, 0.003035], 1e-6)
-  assertClose(parseColor('#141414').rgb, [0.006995, 0.006995, 0.006995], 1e-6)
+  assertClose(parseColor('#0a0a0a').rgb, [0.003035, 0.003035, 0.003035], 1e-6);
+  assertClose(parseColor('#141414').rgb, [0.006995, 0.006995, 0.006995], 1e-6);
   assert.deepEqual(
     parseColor('color(srgb 0.04045 0 0)'),
     parseColor(`color(srgb-linear ${0.04045 / 12.92} 0 0)`),
-  )
+  );
   assertClose(
     parseColor('lab(50% 0 0)').rgb,
     parseColor('color(srgb 0.466327 0.466327 0.466327)').rgb,
-  )
+  );
   assertClose(
     parseColor('lab(5 0 0)').rgb,
     parseColor('color(xyz-d50 0.0053376 0.0055353 0.0045672)').rgb,
     1e-6,
-  )
+  );
   assertClose(
     parseColor('color(prophoto-rgb 0.01 0.02 0.03)').rgb,
     parseColor('color(xyz-d65 0.000767 0.001093 0.002045)').rgb,
     1e-5,
-  )
-})
+  );
+});
 
 test('alpha comes from a slash, a fourth legacy value or the hex digits', () => {
-  assert.equal(parseColor('#ff000080').alpha, 128 / 255)
-  assert.equal(parseColor('#f008').alpha, 136 / 255)
-  assert.equal(parseColor('rgba(255, 0, 0, 0.25)').alpha, 0.25)
-  assert.equal(parseColor('oklch(63.7% 0.237 25.331 / 50%)').alpha, 0.5)
-  assert.equal(parseColor('lab(50% 0 0 / 50%)').alpha, 0.5)
-  assert.equal(parseColor('hwb(30deg 10% 20% / 0.25)').alpha, 0.25)
-  assert.equal(parseColor('color(display-p3 1 0 0 / 0.5)').alpha, 0.5)
-  assert.equal(parseColor('rgb(0 0 0 / none)').alpha, 0)
-  assert.equal(parseColor('rgb(0 0 0)').alpha, 1)
-  assert.equal(parseColor('red').alpha, 1)
-})
+  assert.equal(parseColor('#ff000080').alpha, 128 / 255);
+  assert.equal(parseColor('#f008').alpha, 136 / 255);
+  assert.equal(parseColor('rgba(255, 0, 0, 0.25)').alpha, 0.25);
+  assert.equal(parseColor('oklch(63.7% 0.237 25.331 / 50%)').alpha, 0.5);
+  assert.equal(parseColor('lab(50% 0 0 / 50%)').alpha, 0.5);
+  assert.equal(parseColor('hwb(30deg 10% 20% / 0.25)').alpha, 0.25);
+  assert.equal(parseColor('color(display-p3 1 0 0 / 0.5)').alpha, 0.5);
+  assert.equal(parseColor('rgb(0 0 0 / none)').alpha, 0);
+  assert.equal(parseColor('rgb(0 0 0)').alpha, 1);
+  assert.equal(parseColor('red').alpha, 1);
+});
 
 test('alpha is clamped to 0 to 1', () => {
-  assert.equal(parseColor('rgb(0 0 0 / 150%)').alpha, 1)
-  assert.equal(parseColor('rgb(0 0 0 / -1)').alpha, 0)
-})
+  assert.equal(parseColor('rgb(0 0 0 / 150%)').alpha, 1);
+  assert.equal(parseColor('rgb(0 0 0 / -1)').alpha, 0);
+});
 
 test('none is zero', () => {
-  assertClose(parseColor('oklch(50% none none)').rgb, [0.125, 0.125, 0.125])
-  assertClose(parseColor('rgb(none 0 0)').rgb, [0, 0, 0])
-  assert.deepEqual(parseColor('lch(50 30 none)'), parseColor('lch(50 30 0)'))
-})
+  assertClose(parseColor('oklch(50% none none)').rgb, [0.125, 0.125, 0.125]);
+  assertClose(parseColor('rgb(none 0 0)').rgb, [0, 0, 0]);
+  assert.deepEqual(parseColor('lch(50 30 none)'), parseColor('lch(50 30 0)'));
+});
 
 test('every colour of the default Tailwind palette is read', async () => {
-  const theme = await readFile(new URL(import.meta.resolve('tailwindcss/theme.css')), 'utf8')
-  const colors = [...theme.matchAll(/--color-[\w-]+:\s*([^;]+);/g)].map((match) => match[1])
+  const theme = await readFile(new URL(import.meta.resolve('tailwindcss/theme.css')), 'utf8');
+  const colors = [...theme.matchAll(/--color-[\w-]+:\s*([^;]+);/g)].map((match) => match[1]);
 
-  assert.ok(colors.length > 200)
-  for (const color of colors) assert.ok(parseColor(color), color)
-})
+  assert.ok(colors.length > 200);
+  for (const color of colors) assert.ok(parseColor(color), color);
+});
 
 test('a colour the page works out, or anything not a colour, is not read', () => {
   for (const input of [
@@ -291,9 +291,9 @@ test('a colour the page works out, or anything not a colour, is not read', () =>
     '\u212ahaki',
     'o\u212alch(70% 0.1 30)',
   ]) {
-    assert.equal(parseColor(input), null, input)
+    assert.equal(parseColor(input), null, input);
   }
-})
+});
 
 test('a colour too bright to compute is not read', () => {
   for (const input of [
@@ -302,6 +302,6 @@ test('a colour too bright to compute is not read', () => {
     'oklab(1 1e200 0)',
     'color(xyz 1.5e308 0 0)',
   ]) {
-    assert.equal(parseColor(input), null, input)
+    assert.equal(parseColor(input), null, input);
   }
-})
+});
