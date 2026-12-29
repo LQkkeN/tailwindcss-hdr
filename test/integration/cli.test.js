@@ -11,9 +11,9 @@ const ALWAYS_SHIPPED = ['package.json', 'README.md', 'LICENSE'];
 const dir = await fixture('cli');
 const cli = join(dir, 'node_modules/.bin/tailwindcss');
 
-for (const [flags, output] of [
-  [[], 'out.css'],
-  [['--minify'], 'out.min.css'],
+for (const { flags, output } of [
+  { flags: [], output: 'out.css' },
+  { flags: ['--minify'], output: 'out.min.css' },
 ]) {
   await run(cli, ['--input', 'style.css', '--output', output, ...flags], dir);
   const css = await readFile(join(dir, output), 'utf8');

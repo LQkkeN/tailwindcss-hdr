@@ -1,7 +1,9 @@
+// @ts-check
 import { parseColor } from './color.js';
 import { solidPng } from './png.js';
 
-const REFERENCE_WHITE = 203; // cd/m², ITU-R BT.2408
+// In cd/m², ITU-R BT.2408.
+const REFERENCE_WHITE = 203;
 const MAX = 65535;
 
 // From Chromium 157 a declared peak of 203 cd/m² or less counts as SDR.
@@ -18,10 +20,17 @@ const PQ = {
   c3: (2392 / 4096) * 32,
 };
 
-// A CSS url() of the colour at `brightness` times its light, or null for an unread or see-through colour.
+/**
+ * A CSS url() of the colour at `brightness` times its light, or null for an unread or see-through
+ * colour.
+ * @param {string} color
+ * @param {{ brightness?: number }} [options]
+ */
 export function hdrImage(color, { brightness = 2 } = {}) {
   const parsed = parseColor(color);
-  if (!parsed || parsed.alpha < 1) return null;
+  if (!parsed || parsed.alpha < 1) {
+    return null;
+  }
 
   const light = parsed.rgb.map((value) => Math.min(value, 1) * brightness * REFERENCE_WHITE);
   const rgb = light.map((nits) => Math.round(pq(nits) * MAX));
@@ -31,8 +40,11 @@ export function hdrImage(color, { brightness = 2 } = {}) {
   return `url("data:image/png;base64,${png.toString('base64')}")`;
 }
 
-// SMPTE ST 2084: light level in cd/m² to a signal from 0 to 1.
+/**
+ * SMPTE ST 2084: light level in cd/m² to a signal from 0 to 1.
+ * @param {number} nits
+ */
 export function pq(nits) {
-  const y = Math.min(Math.max(nits / 10000, 0), 1) ** PQ.m1;
-  return ((PQ.c1 + PQ.c2 * y) / (1 + PQ.c3 * y)) ** PQ.m2;
+  const power = Math.min(Math.max(nits / 10000, 0), 1) ** PQ.m1;
+  return ((PQ.c1 + PQ.c2 * power) / (1 + PQ.c3 * power)) ** PQ.m2;
 }

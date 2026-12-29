@@ -1,3 +1,4 @@
+// @ts-check
 // CSS Color 4 named colours, https://drafts.csswg.org/css-color-4/#named-colors
 const NAMES = `
   aliceblue:f0f8ff antiquewhite:faebd7 aqua:00ffff aquamarine:7fffd4 azure:f0ffff beige:f5f5dc
@@ -32,6 +33,6 @@ const NAMES = `
 
 export const NAMED_COLORS = new Map(
   NAMES.trim()
-    .split(/\s+/)
-    .map((entry) => entry.split(':')),
+    .split(/\s+/u)
+    .map((entry) => /** @type {[string, string]} */ (entry.split(':'))),
 );

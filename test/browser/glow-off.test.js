@@ -51,10 +51,10 @@ const skips = await Promise.all(
 for (const [index, { name, engine, context, hdrScreen = false }] of GLOW_OFF.entries()) {
   const skip = skips[index];
   for (const sheet of sheets) {
-    describe(`${name}${sheet.name}`, { skip }, () => {
+    describe(`${name}${sheet.name}`, () => {
       const twins = useTwins(engine, context, sheet);
 
-      test('the screen is what the name says and the glow is off', async () => {
+      test('the screen is what the name says and the glow is off', { skip }, async () => {
         const facts = await twins().plugin.evaluate(
           (selector) => ({
             hdrScreen: matchMedia('(dynamic-range: high)').matches,
@@ -65,7 +65,7 @@ for (const [index, { name, engine, context, hdrScreen = false }] of GLOW_OFF.ent
         assert.deepEqual(facts, { hdrScreen, image: 'none' });
       });
 
-      eachCase(sheet, twins, ({ glow, plain }) => assertMatches(glow, plain));
+      eachCase(sheet, twins, ({ glow, plain }) => assertMatches(glow, plain), skip);
     });
   }
 }

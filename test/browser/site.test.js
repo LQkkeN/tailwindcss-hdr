@@ -52,7 +52,8 @@ after(closeBrowsers);
 const skips = await Promise.all(ENGINES.map(({ engine, glows }) => !glows && skipOnHdrMac(engine)));
 
 for (const [index, { name, engine, glows, checks: answers }] of ENGINES.entries()) {
-  describe(name, { skip: skips[index] }, () => {
+  const skip = skips[index];
+  describe(name, () => {
     let context;
     before(async () => {
       const running = await browser(engine);
@@ -64,28 +65,32 @@ for (const [index, { name, engine, glows, checks: answers }] of ENGINES.entries(
     });
     after(() => context.close());
 
-    test(`the page has no console errors, loads only local files and answers ${answers}`, async () => {
-      const tab = await context.newPage();
-      const errors = [];
-      const requests = [];
-      tab.on('console', (message) => {
-        if (message.type() === 'error') errors.push(message.text());
-      });
-      tab.on('pageerror', (error) => errors.push(error.message));
-      tab.on('request', (request) => requests.push(request.url()));
-      await tab.goto(page, { waitUntil: 'load' });
+    test(
+      `the page has no console errors, loads only local files and answers ${answers}`,
+      { skip },
+      async () => {
+        const tab = await context.newPage();
+        const errors = [];
+        const requests = [];
+        tab.on('console', (message) => {
+          if (message.type() === 'error') errors.push(message.text());
+        });
+        tab.on('pageerror', (error) => errors.push(error.message));
+        tab.on('request', (request) => requests.push(request.url()));
+        await tab.goto(page, { waitUntil: 'load' });
 
-      assert.deepEqual(errors, []);
-      assert.deepEqual(
-        requests.filter((url) => !/^(file|data):/.test(url)),
-        [],
-      );
-      assert.ok(await tab.getByRole('heading', { name: 'This browser and screen' }).isVisible());
-      assert.equal(await checks(tab), answers);
-      await tab.close();
-    });
+        assert.deepEqual(errors, []);
+        assert.deepEqual(
+          requests.filter((url) => !/^(file|data):/.test(url)),
+          [],
+        );
+        assert.ok(await tab.getByRole('heading', { name: 'This browser and screen' }).isVisible());
+        assert.equal(await checks(tab), answers);
+        await tab.close();
+      },
+    );
 
-    test('a Yes answer is the text colour, not green', async () => {
+    test('a Yes answer is the text colour, not green', { skip }, async () => {
       const tab = await context.newPage();
       await tab.goto(page, { waitUntil: 'load' });
       const colours = await tab.$$eval('.checks .yes', (answers) =>

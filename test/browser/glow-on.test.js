@@ -21,8 +21,6 @@ import {
 
 // Headless Chromium maps a glow drawn once to SDR: the brightest pixel gains 113 on emerald-500.
 const GLOW_GAIN = 32;
-const NO_HDR_PAINT =
-  "headless WebKit tone-maps the tile on a standard screen, so its screenshots can't show the brighter colour";
 
 const DARK = { colorScheme: 'dark' };
 const sheets = [
@@ -32,16 +30,22 @@ const sheets = [
   await stylesheet(CLASS_DARK_ISLAND),
 ];
 const autoDark = [
-  [await stylesheet(AUTO_DARK), DARK],
-  [await stylesheet(AUTO_DARK_CLASS), { colorScheme: 'light' }],
+  { sheet: await stylesheet(AUTO_DARK), context: DARK },
+  { sheet: await stylesheet(AUTO_DARK_CLASS), context: { colorScheme: 'light' } },
 ];
 const ENGINES = [
-  { name: 'Chromium on an HDR screen in dark mode', engine: 'hdr10', open: (sheet) => sheet },
+  {
+    name: 'Chromium on an HDR screen in dark mode',
+    engine: 'hdr10',
+    open: (sheet) => sheet,
+    shows: ['brighter', 'plain'],
+  },
   {
     name: 'WebKit with the gate forced open',
     engine: 'webkit',
     open: ungate,
-    skip: (entry) => entry.glow === 'brighter' && NO_HDR_PAINT,
+    // Headless WebKit tone-maps the tile, so no screenshot of it shows the brighter colour.
+    shows: ['plain'],
   },
 ];
 const LIMIT = '<style>html { dynamic-range-limit: standard; }</style>';
@@ -86,11 +90,12 @@ function assertBlocked(messages) {
 }
 
 for (const sheet of sheets) {
-  for (const { name, engine, open, skip } of ENGINES) {
+  for (const { name, engine, open, shows } of ENGINES) {
     describe(`${name}${sheet.name}`, () => {
       const twins = useTwins(engine, DARK, open(sheet));
       testGlowIsOn(sheet, twins);
-      eachCase(sheet, twins, assertGlows, { skip });
+      const shown = sheet.cases.filter(({ glow }) => shows.includes(glow));
+      eachCase({ cases: shown }, twins, assertGlows);
     });
 
     describe(`${name}${sheet.name}, with a CSP that blocks the tile`, () => {
@@ -115,7 +120,7 @@ describe(`Chromium on an HDR screen in dark mode${large.name}, under dynamic-ran
   });
 });
 
-for (const [sheet, context] of autoDark) {
+for (const { sheet, context } of autoDark) {
   describe(`Chromium on an HDR screen in dark mode${sheet.name}`, () => {
     const twins = useTwins('hdr10AutoDark', context, sheet);
     test('auto dark mode is on', async () => {

@@ -57,7 +57,7 @@ test('the README and CONTRIBUTING name the same oldest Tailwind CSS', async () =
 });
 
 test('CONTRIBUTING lists the Node.js versions CI runs', async () => {
-  const pattern = /CI runs it on Node(?:\.js)? ((?:[\d.]+(?:, | and ))*[\d.]+)/;
+  const pattern = /the site build on Node(?:\.js)? ((?:[\d.]+(?:, | and ))*[\d.]+)/;
   const nodes = captured(pattern, await readProse('CONTRIBUTING.md'), 'CONTRIBUTING.md');
   assert.deepEqual(nodes.split(/, | and /), matrices('node')[0], 'CONTRIBUTING.md');
 });

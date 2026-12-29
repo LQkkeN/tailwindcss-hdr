@@ -31,7 +31,7 @@ const number = (value, digits = 1) =>
 const stops = (value) => (Math.abs(value - 1) < 0.005 ? '1 stop' : `${number(value, 2)} stops`);
 
 function setUpRoom() {
-  const input = document.getElementById('room-level');
+  const input = /** @type {HTMLInputElement} */ (document.getElementById('room-level'));
   const swatch = document.getElementById('room-swatch');
   const show = () => {
     const level = Number(input.value);
@@ -47,8 +47,10 @@ function setUpRoom() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  for (const element of document.querySelectorAll('[data-toggle]')) {
-    element.hidden = false;
+  /** @type {NodeListOf<HTMLElement>} */
+  const toggles = document.querySelectorAll('[data-toggle]');
+  for (const toggle of toggles) {
+    toggle.hidden = false;
   }
   for (const button of document.querySelectorAll('[data-toggle="glow"]')) {
     button.addEventListener('click', () => setGlow(root.classList.contains('glow-off')));

@@ -20,8 +20,9 @@ const launched = {};
 
 export const browser = (engine) => (launched[engine] ??= engines[engine]());
 
-// A reason to skip a project meant for a screen without HDR, when the engine sees this Mac's HDR
-// screen; elsewhere, as in CI, such a screen still fails the project.
+// A reason to skip each test meant for a screen without HDR, when the engine sees this Mac's HDR
+// screen; elsewhere, as in CI, such a screen still fails the test. On each test and not on its
+// describe(), whose tests the runner would leave out of its count.
 export async function skipOnHdrMac(engine) {
   if (process.platform !== 'darwin') return false;
   const tab = await (await browser(engine)).newPage();
@@ -232,7 +233,7 @@ function page({ css, root = '', cases }, { plain = false, dark = false, head = '
 }
 
 // Both twins, open for the tests of the describe() that calls it.
-export function useTwins(engine, context, sheet, { head } = {}) {
+export function useTwins(engine, context, sheet, { head = '' } = {}) {
   let twins;
   before(async () => {
     twins = await openTwins(await browser(engine), context, sheet, { head });
@@ -265,9 +266,15 @@ async function show(tab, html) {
   });
 }
 
-export function eachCase({ cases }, twins, expect, { skip = () => false } = {}) {
+/**
+ * @param {{ cases: any[] }} sheet
+ * @param {() => any} twins
+ * @param {(shots: any) => void} expect
+ * @param {boolean | string} [skip]
+ */
+export function eachCase({ cases }, twins, expect, skip = false) {
   for (const entry of cases) {
-    test(entry.id, { skip: skip(entry) }, async () => {
+    test(entry.id, { skip }, async () => {
       const selector = `#${entry.id}`;
       await expect({
         entry,

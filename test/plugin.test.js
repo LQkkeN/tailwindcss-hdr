@@ -413,3 +413,10 @@ test('a brightness other than 2, 3, 4 or 5 stops the build, naming what it got',
     });
   }
 });
+
+test('an option the plugin does not have stops the build, naming it', async () => {
+  const plugin = '@plugin "tailwindcss-hdr" { brightness: 3; brightnes: 4; }';
+  await assert.rejects(generate(['bg-hdr-red-500'], { plugin }), {
+    message: 'tailwindcss-hdr: brightness is the only option, not brightnes',
+  });
+});

@@ -4,8 +4,13 @@ import { crc32, inflateSync } from 'node:zlib';
 import { compile } from 'tailwindcss';
 import hdr from '../src/index.js';
 
-// The CSS Tailwind generates for the candidates, every tile shown as `url(<tile>)` unless `raw`,
-// without the plugin's base rule unless `base`.
+/**
+ * The CSS Tailwind generates for the candidates, every tile shown as `url(<tile>)` unless `raw`,
+ * without the plugin's base rule unless `base`.
+ * @param {string[]} candidates
+ * @param {{ css?: string, plugin?: string, config?: object, raw?: boolean, base?: boolean }} [options]
+ * @returns {Promise<string>}
+ */
 export async function generate(
   candidates,
   { css = '', plugin = '@plugin "tailwindcss-hdr";', config, raw = false, base = false } = {},
@@ -71,7 +76,12 @@ export function readPng(png) {
   return { chunks, header, rows };
 }
 
-export function assertClose(actual, expected, tolerance = 1e-4) {
+/**
+ * @param {number[]} actual
+ * @param {number[]} expected
+ * @param {number} tolerance
+ */
+export function assertClose(actual, expected, tolerance) {
   assert.equal(actual.length, expected.length);
   actual.forEach((value, index) =>
     assert.ok(

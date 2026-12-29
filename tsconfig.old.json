@@ -1,0 +1,16 @@
+// The normal check, for the tests and the site, written before the strict one in tsconfig.json.
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "strict": false,
+    // The browser tests pass functions to a page, and site/site.js runs in one.
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "module": "nodenext",
+    "noEmit": true,
+    "target": "esnext",
+    "types": ["node"]
+  },
+  "include": ["test", "site"],
+  "exclude": ["test/integration/fixtures"]
+}

@@ -66,7 +66,9 @@ test('the README shows an install, an example and classes in its prose', () => {
 });
 
 test('the README image is in the repository, where its published URL points', async () => {
-  const { repository } = JSON.parse(await readFile(new URL('../package.json', import.meta.url)));
+  const { repository } = JSON.parse(
+    await readFile(new URL('../package.json', import.meta.url), 'utf8'),
+  );
   const home = `${/github\.com\/(.+?)\.git$/.exec(repository.url)[1]}/HEAD/`;
   const urls = [...readme.matchAll(/https:\/\/raw\.githubusercontent\.com\/([^"\s)]+)/g)];
   assert.ok(urls.length > 0, 'no image');
@@ -77,7 +79,9 @@ test('the README image is in the repository, where its published URL points', as
 });
 
 test("the README shows GitHub's badge for this repository's CI workflow", async () => {
-  const { repository } = JSON.parse(await readFile(new URL('../package.json', import.meta.url)));
+  const { repository } = JSON.parse(
+    await readFile(new URL('../package.json', import.meta.url), 'utf8'),
+  );
   const workflow = `https://${/(github\.com\/.+?)\.git$/.exec(repository.url)[1]}/actions/workflows/ci.yml`;
   assert.ok(readme.includes(`[![CI](${workflow}/badge.svg)](${workflow})`));
   await access(new URL('../.github/workflows/ci.yml', import.meta.url));

@@ -5,19 +5,29 @@ npm install
 npm run check
 ```
 
-`check` runs Prettier, the unit tests, which must cover every line, branch and
-function of `src/`, and the site build. CI runs it on Node 22.11, 24 and 26,
-the unit and integration tests against Tailwind 4.1.18 and the latest, the
-browser tests, knip and the mutation tests:
+`check` runs the unit tests, which must cover every line, branch and function
+of `src/`, Prettier, ESLint, the TypeScript compiler, knip, the site build and
+`npm audit`, on the Node in `.node-version`. CI runs it on every commit of a
+pull request, the unit tests and the site build on Node 22.11, 24 and 26, the
+unit and integration tests against Tailwind 4.1.18 and the latest, the browser
+tests and the mutation tests:
 
 ```sh
 npm run test:integration
 TAILWIND_VERSION=4.1.18 npm run test:integration
 npx playwright install chromium webkit firefox
 npm run test:browser
-npm run knip
 npm run mutate
 ```
+
+`src/` and every new file say `// @ts-check` on their first line and have their
+types in JSDoc. The tests and the site from before that get the looser
+`tsconfig.old.json`, and `eslint-suppressions.json` counts what ESLint finds in
+them. It only gets shorter: after mending a finding, run
+`npx eslint . --prune-suppressions`, never `--suppress-all`.
+
+`test/passed.awk` fails a run with fewer passing tests than its script in
+`package.json` names; raise the number with the tests.
 
 `test:integration` packs the plugin and builds a page with the Tailwind CLI,
 PostCSS and Vite, installed from npm into `.cache/integration/`. Installs wait 7
@@ -37,13 +47,10 @@ WebKit's tone-map the tile, so they show no difference. On a Mac whose screen is
 in HDR, headless WebKit sees that screen, so its checks for a screen without HDR
 skip; CI runs them.
 
-`knip` reports unused files, exports and dependencies; `knip.jsonc` names what
-it cannot see. `mutate` runs StrykerJS over `src/` and fails if any mutant
-survives the unit tests; one that no test can tell apart gets a
-`// Stryker disable next-line <mutator>: <reason>` line. Both stay out of
-`check`: knip needs Node 22.12 or later
-([`engines`](https://unpkg.com/knip@6.56.2/package.json)), and `mutate` takes
-about a minute.
+knip reports unused files, exports and dependencies; `knip.jsonc` names what it
+cannot see. `mutate` runs StrykerJS over `src/` and fails if any mutant survives
+the unit tests, the property tests left out; one that no test can tell apart
+gets a `// Stryker disable next-line <mutator>: <reason>` line.
 
 To see the brighter colours, open the plugin's page on an HDR screen, in Chrome
 or Safari:
