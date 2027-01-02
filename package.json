@@ -32,7 +32,8 @@
     "test:browser": "{ node --test --test-timeout=60000 test/browser/*.test.js; echo exit $?; } | awk -v want=214 -v skips=1 -f test/passed.awk",
     "lint": "prettier --check . && eslint . && tsc && tsc -p tsconfig.old.json && knip --treat-config-hints-as-errors",
     "site": "node site/build.js",
-    "check": "npm test && npm run lint && npm run site && npm audit",
+    "check:commit": "npm test && npm run lint && npm run site",
+    "check": "npm run check:commit && npm audit",
     "mutate": "stryker run && grep -q Killed reports/mutation/mutation.json"
   },
   "peerDependencies": {
@@ -58,8 +59,8 @@
     "singleQuote": true
   },
   "overrides": {
-    "glob": "^15.0.0",
-    "minimatch": "^11.0.8",
+    "glob": "^15.0.14",
+    "minimatch": "^11.0.25",
     "qs": "^6.17.0"
   }
 }
