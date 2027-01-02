@@ -4,6 +4,7 @@ import { after, before, describe, test } from 'node:test';
 import { browser, closeBrowsers, skipOnHdrMac } from './helpers.js';
 
 const page = new URL('../../dist/site/index.html', import.meta.url).href;
+const OUTSIDE = 'https://outside.invalid/';
 const OFF = 'HDR is switched off: every colour shows plain, as on a screen without HDR.';
 
 // The answers to HDR screen, HDR images in this browser and forced colours off.
@@ -69,16 +70,36 @@ for (const [index, { name, engine, glows, checks: answers }] of ENGINES.entries(
       `the page has no console errors, loads only local files and answers ${answers}`,
       { skip },
       async () => {
+        /** @type {import('playwright').Page} */
         const tab = await context.newPage();
+        /** @type {string[]} */
         const errors = [];
+        /** @type {string[]} */
         const requests = [];
         tab.on('console', (message) => {
           if (message.type() === 'error') errors.push(message.text());
         });
         tab.on('pageerror', (error) => errors.push(error.message));
         tab.on('request', (request) => requests.push(request.url()));
-        await tab.goto(page, { waitUntil: 'load' });
 
+        // Before the page loads, each list hears what it is there for, so that empty means none.
+        await tab.route(OUTSIDE, async (route) =>
+          route.fulfill({ headers: { 'access-control-allow-origin': '*' } }),
+        );
+        const thrown = tab.waitForEvent('pageerror');
+        await tab.evaluate(async (url) => {
+          // eslint-disable-next-line no-console -- what the list has to hear
+          console.error('logged');
+          setTimeout(() => {
+            throw new Error('thrown');
+          });
+          await fetch(url);
+        }, OUTSIDE);
+        await thrown;
+        assert.deepEqual(errors.splice(0), ['logged', 'thrown']);
+        assert.deepEqual(requests.splice(0), [OUTSIDE]);
+
+        await tab.goto(page, { waitUntil: 'load' });
         assert.deepEqual(errors, []);
         assert.deepEqual(
           requests.filter((url) => !/^(file|data):/.test(url)),
@@ -112,12 +133,11 @@ for (const [index, { name, engine, glows, checks: answers }] of ENGINES.entries(
       await tab.emulateMedia({ forcedColors: 'active' });
       await tab.goto(page, { waitUntil: 'load' });
       assert.equal(await checks(tab), 'Yes Yes No');
-      const tiles = await tab.$$eval(
-        '[class*="bg-hdr-"]',
-        (elements) =>
-          elements.filter((element) => getComputedStyle(element).backgroundImage !== 'none').length,
+      /** @type {string[]} */
+      const images = await tab.$$eval('[class*="bg-hdr-"]', (elements) =>
+        elements.map((element) => getComputedStyle(element).backgroundImage),
       );
-      assert.equal(tiles, 0);
+      assert.deepEqual(new Set(images), new Set(['none']));
       await tab.close();
     });
 
@@ -143,6 +163,7 @@ for (const [index, { name, engine, glows, checks: answers }] of ENGINES.entries(
       const tab = await context.newPage();
       await tab.goto(page, { waitUntil: 'load' });
       const lit = await bright(tab);
+      assert.notEqual(lit, 0);
       assert.equal(lit, await tab.locator('[class*="bg-hdr-"]').count());
 
       const button = tab.getByRole('button', { name: /HDR/ });

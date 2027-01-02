@@ -1,0 +1,3 @@
+src/rec2020.js:Stryker disable next-line EqualityOperator: at exactly 100 % both branches give one grey
+src/rec2020.js:Stryker disable next-line EqualityOperator: the two pieces meet at 1/32
+src/rec2020.js:Stryker disable next-line EqualityOperator: the two pieces meet at LAB_DELTA

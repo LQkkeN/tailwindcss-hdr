@@ -58,7 +58,8 @@ export async function fixture(tool) {
     await writeFile(join(dir, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
     await run('npm', INSTALL, dir);
     // Tailwind skips node_modules through .gitignore, which it reads only in a git repository.
-    await run('git', ['init', '--quiet'], dir);
+    // Under a git hook or a rebase, git's variables would send `git init` to the real repository.
+    await run('sh', ['-c', 'unset $(git rev-parse --local-env-vars); git init --quiet'], dir);
     await writeFile(join(dir, '.gitignore'), 'node_modules/\ndist/\n');
     await writeFile(stampFile, stamp);
   }
@@ -86,6 +87,7 @@ async function newestTailwind(tag) {
   const tagged = [await view(`tailwindcss@${tag}`, 'version')].flat().at(-1);
   const published = await view('tailwindcss', 'time');
   // A day's margin: tailwindcss's sibling packages publish minutes after it.
+  // eslint-disable-next-line no-restricted-globals, no-restricted-properties -- a release ages in real time
   const cutoff = Date.now() - (COOLDOWN_DAYS + 1) * 86_400_000;
   return Object.keys(published)
     .filter((version) => RELEASE.test(version) && Date.parse(published[version]) < cutoff)

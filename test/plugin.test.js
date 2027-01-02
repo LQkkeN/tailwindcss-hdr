@@ -141,7 +141,9 @@ test('arbitrary colours glow as a class writes them, but not color(rec2020)', as
   ];
   const css = await generate(glowing.map((color) => `bg-hdr-[${color}]`));
   assert.equal(css.match(/url\(<tile>\)/g)?.length, glowing.length);
-  assert.doesNotMatch(await generate(['bg-hdr-[color(rec2020_1_0_0)]']), /<tile>/);
+  const unread = await generate(['bg-hdr-[color(rec2020_1_0_0)]']);
+  assert.match(unread, /background-color: color\(rec2020 1 0 0\);/u);
+  assert.doesNotMatch(unread, /<tile>/u);
 });
 
 test('a colour the plugin cannot read is the plain colour, with no glow', async () => {
@@ -179,13 +181,16 @@ test('theme aliases glow as the colour they point to, through a chain too', asyn
   }
 });
 
-test('an alias chain glows through nine links', async () => {
+test('an alias chain glows through nine links, and is the plain colour past them', async () => {
   const links = Array.from(
-    { length: 9 },
+    { length: 10 },
     (_, i) => `--color-link-${i}: var(--color-link-${i + 1});`,
   );
-  const css = `@theme { ${links.join(' ')} --color-link-9: #f00; }`;
-  assert.equal(tiles(await generate(['bg-hdr-link-0'], { css, raw: true })).length, 1);
+  const css = `@theme { ${links.join(' ')} --color-link-10: #f00; }`;
+  assert.equal(tiles(await generate(['bg-hdr-link-1'], { css, raw: true })).length, 1);
+  const past = await generate(['bg-hdr-link-0'], { css });
+  assert.match(past, /background-color: var\(--color-link-1\);/u);
+  assert.doesNotMatch(past, /<tile>/u);
 });
 
 test('an arbitrary var() stays a var() in the plain colour', async () => {
@@ -197,9 +202,12 @@ test('an arbitrary var() stays a var() in the plain colour', async () => {
 test('only --color-* is an alias, so a prefixed or look-alike variable stays plain', async () => {
   const prefixed = `@import "tailwindcss" prefix(tw);
 @theme { --color-brand: var(--tw-color-red-500); }`;
-  assert.equal(tiles(await generate(['tw:bg-hdr-brand'], { css: prefixed, raw: true })).length, 0);
-  const lookalike = await generate(['bg-hdr-[var(--bg-color-red-500)]'], { css: THEME, raw: true });
-  assert.equal(tiles(lookalike).length, 0);
+  const brand = await generate(['tw:bg-hdr-brand'], { css: prefixed });
+  assert.match(brand, /background-color: var\(--tw-color-red-500\);/u);
+  assert.doesNotMatch(brand, /<tile>/u);
+  const lookalike = await generate(['bg-hdr-[var(--bg-color-red-500)]'], { css: THEME });
+  assert.match(lookalike, /background-color: var\(--bg-color-red-500\);/u);
+  assert.doesNotMatch(lookalike, /<tile>/u);
 });
 
 test('the glow follows a class-based dark mode', async () => {

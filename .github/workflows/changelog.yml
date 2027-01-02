@@ -20,17 +20,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: ShellCheck the hooks
-        run: shellcheck .githooks/*
       - name: Code that ships comes with a changelog line
         if: ${{ !contains(github.event.pull_request.labels.*.name, 'no changelog') }}
         run: |
-          changed=$(git diff --name-only "$BASE...$HEAD_SHA")
-          if grep -q '^src/' <<<"$changed"; then
-            grep -qx CHANGELOG.md <<<"$changed" || {
-              echo "Add a line under [Unreleased] in CHANGELOG.md, or label the PR 'no changelog'."
-              exit 1
-            }
+          # Without renames, so that a file moved out of src/ counts.
+          shipped=$(git diff --name-only --no-renames "$BASE...$HEAD_SHA" -- src)
+          logged=$(git diff --name-only --no-renames --diff-filter=d "$BASE...$HEAD_SHA" -- CHANGELOG.md)
+          if [ -n "$shipped" ] && [ -z "$logged" ]; then
+            echo "Add a line under [Unreleased] in CHANGELOG.md, or label the PR 'no changelog'."
+            exit 1
           fi
       - name: A new version comes with its changelog heading
         run: |

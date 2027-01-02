@@ -60,10 +60,16 @@ const largeSky = await stylesheet({
 });
 after(closeBrowsers);
 
-// In every engine, also where its screenshots can't show the brighter colour.
+/**
+ * In every engine, also where its screenshots can't show the brighter colour.
+ * @param {{ cases: { id: string, glow?: string, pseudo?: string }[] }} sheet
+ * @param {() => any} twins
+ */
 function testGlowIsOn({ cases }, twins) {
   test('the glow is on', async () => {
-    for (const { id, pseudo = null } of cases.filter((entry) => entry.glow === 'brighter')) {
+    const brighter = cases.filter(({ glow }) => glow === 'brighter');
+    assert.notEqual(brighter.length, 0);
+    for (const { id, pseudo = null } of brighter) {
       const image = await twins().plugin.evaluate(
         ([selector, pseudo]) =>
           getComputedStyle(document.querySelector(selector), pseudo).backgroundImage,

@@ -23,6 +23,7 @@ jobs:
           node-version-file: .node-version
           package-manager-cache: false # one written by another run must not reach a release
       - run: npm ci --ignore-scripts
+      - run: .github/install-actionlint.sh
       - run: npm run check
       - name: The tag, package.json and the changelog name the same version
         run: |

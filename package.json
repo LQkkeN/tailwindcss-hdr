@@ -27,13 +27,16 @@
     "node": ">=22.11"
   },
   "scripts": {
-    "test": "{ node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include=src/** test/*.test.js; echo exit $?; } | awk -v want=182 -f test/passed.awk",
-    "test:integration": "{ node --test test/integration/*.test.js; echo exit $?; } | awk -v want=21 -f test/passed.awk",
-    "test:browser": "{ node --test --test-timeout=60000 test/browser/*.test.js; echo exit $?; } | awk -v want=214 -v skips=1 -f test/passed.awk",
-    "lint": "prettier --check . && eslint . && tsc && tsc -p tsconfig.old.json && knip --treat-config-hints-as-errors",
+    "test": "{ TZ=Pacific/Honolulu node --test --test-randomize --experimental-test-coverage --test-coverage-include-all --test-coverage-include='src/**' --test-coverage-include='test/**' --test-coverage-exclude='*.config.js' --test-coverage-exclude='**/*.d.ts' --test-coverage-exclude='test/{browser,integration}/**' 'test/*.{test,spec}.{*js,*ts,*sx}'; echo exit $?; } | awk -v want=192 -f test/passed.awk",
+    "test:integration": "{ TZ=Pacific/Honolulu node --test --experimental-test-coverage --test-coverage-include='test/integration/**' --test-coverage-exclude=test/integration/harness.js 'test/integration/*.{test,spec}.{*js,*ts,*sx}'; echo exit $?; } | awk -v want=21 -f test/passed.awk",
+    "test:browser": "{ TZ=Pacific/Honolulu node --test --test-timeout=60000 'test/browser/*.{test,spec}.{*js,*ts,*sx}'; echo exit $?; } | awk -v want=214 -v skips=1 -v measured=1 -v ran=100 -f test/passed.awk",
+    "format": "prettier --version && bash -o pipefail -c \"git grep --untracked -Ilz '' | xargs -0 sh test/warned.sh prettier --check --ignore-unknown\"",
+    "lint": "eslint --max-warnings 0 . && tsc && tsc -p tsconfig.old.json && knip --treat-config-hints-as-errors && knip --production --strict --dependencies",
+    "shell": "bash test/shell.sh",
     "site": "node site/build.js",
-    "check": "npm test && npm run lint && npm run site && npm audit",
-    "mutate": "stryker run && grep -q Killed reports/mutation/mutation.json"
+    "check:commit": "npm run format && npm test && npm run lint && npm run shell && npm run site",
+    "check": "npm run check:commit && sh test/warned.sh npm audit",
+    "mutate": "sh test/warned.sh stryker run && { grep -q Killed reports/mutation/mutation.json || { echo nothing was mutated; exit 1; }; }"
   },
   "peerDependencies": {
     "tailwindcss": ">=4.1.18"
@@ -52,14 +55,15 @@
     "prettier": "3.10.3",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.77.0"
+    "typescript-eslint": "8.77.0",
+    "yaml": "2.9.1"
   },
   "prettier": {
     "singleQuote": true
   },
   "overrides": {
-    "glob": "^15.0.0",
-    "minimatch": "^11.0.8",
+    "glob": "^15.0.14",
+    "minimatch": "^11.0.25",
     "qs": "^6.17.0"
   }
 }

@@ -30,7 +30,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci --engine-strict=false # the linters need a newer Node than the plugin
-      - run: npm test
+      - run: node --test 'test/*.{test,spec}.{*js,*ts,*sx}' # 22.11 lacks flags `npm test` needs
       - run: npm run site
 
   check:
@@ -46,28 +46,8 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+      - run: .github/install-actionlint.sh
       - run: npm run check
-
-  commits:
-    name: Every commit
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-          cache: npm
-      - name: Check each commit on top of the base
-        run: |
-          git config user.name CI
-          git config user.email ci@localhost
-          git rebase --exec 'npm ci && npm run check' "origin/$GITHUB_BASE_REF"
 
   unit:
     name: Unit tests, Tailwind ${{ matrix.tailwind }}
