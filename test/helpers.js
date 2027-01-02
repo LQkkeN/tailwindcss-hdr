@@ -83,10 +83,10 @@ export function readPng(png) {
  */
 export function assertClose(actual, expected, tolerance) {
   assert.equal(actual.length, expected.length);
-  actual.forEach((value, index) =>
+  for (const [index, value] of actual.entries()) {
     assert.ok(
       Math.abs(value - expected[index]) <= tolerance,
       `channel ${index}: ${value} is not within ${tolerance} of ${expected[index]}`,
-    ),
-  );
+    );
+  }
 }

@@ -32,6 +32,7 @@ const REDS = [
   'hsla(1turn 100 50 / 1)',
   'hsl(0rad 100% 50%)',
   'hsl(-400grad 100% 50%)',
+  'hsl(720 100% 50%)',
   'hwb(0 0% 0%)',
   'hwb(0deg 0 0 / 1)',
   'lab(54.290539 80.804947 69.890961)',
@@ -198,9 +199,14 @@ for (const input of PAINTED_DIFFERENTLY) {
   });
 }
 
+test('a percentage means the same in every channel of rgb()', () => {
+  assert.deepEqual(parseColor('rgb(20% 40% 60%)'), parseColor('rgb(51 102 153)'));
+  assert.deepEqual(parseColor('rgb(20%, 40%, 60%)'), parseColor('rgb(51, 102, 153)'));
+});
+
 test('rgb() and hsl() out of range read as the browsers paint them', () => {
   assert.deepEqual(parseColor('rgb(300 -20 0)'), parseColor('rgb(255 0 0)'));
-  assert.deepEqual(parseColor('hsl(0 -50% 50%)'), parseColor('hsl(0 0% 50%)'));
+  assert.deepEqual(parseColor('hsl(0 -50% 50%)'), parseColor('color(srgb 0.5 0.5 0.5)'));
   assert.deepEqual(parseColor('hsl(0 100% 150%)'), parseColor('hsl(0 100% 100%)'));
   assert.deepEqual(parseColor('hsl(0 100% -50%)'), parseColor('hsl(0 100% 0%)'));
 });
@@ -226,7 +232,7 @@ test('lab, lch, oklab and oklch clamp lightness and negative chroma, as CSS says
 
 test('greys and near-blacks follow the curve of their colour space', () => {
   assertClose(parseColor('#0a0a0a').rgb, [0.003035, 0.003035, 0.003035], SIX_DECIMALS);
-  assertClose(parseColor('#141414').rgb, [0.006995, 0.006995, 0.006995], SIX_DECIMALS);
+  assertClose(parseColor('#0c0c0c').rgb, [0.003677, 0.003677, 0.003677], SIX_DECIMALS);
   assert.deepEqual(
     parseColor('color(srgb 0.04045 0 0)'),
     parseColor(`color(srgb-linear ${0.04045 / 12.92} 0 0)`),
@@ -241,6 +247,15 @@ test('greys and near-blacks follow the curve of their colour space', () => {
     parseColor('color(xyz-d50 0.0053376 0.0055353 0.0045672)').rgb,
     SIX_DECIMALS,
   );
+  // Just below and just above 8 and 1/32, where the curves change piece: worked out by hand.
+  for (const [input, xyz] of [
+    ['lab(7.5 0 0)', '0.008006473 0.008302923 0.006850781'],
+    ['lab(8.5 0 0)', '0.0090852 0.009421592 0.007773799'],
+    ['color(prophoto-rgb 0.031 0.031 0.031)', '0.001868323 0.0019375 0.00159864'],
+    ['color(prophoto-rgb 0.032 0.032 0.032)', '0.001965532 0.002038309 0.001681818'],
+  ]) {
+    assertClose(parseColor(input).rgb, parseColor(`color(xyz-d50 ${xyz})`).rgb, SIX_DECIMALS);
+  }
   assertClose(
     parseColor('color(prophoto-rgb 0.01 0.02 0.03)').rgb,
     parseColor('color(xyz-d65 0.000767 0.001093 0.002045)').rgb,
@@ -321,6 +336,7 @@ test('a colour the page works out, or anything not a colour, is not read', () =>
     'rgb(100%, 0, 0)',
     'rgba(255, 0%, 0, 1)',
     'hsl(0, 100, 50)',
+    'hsl(0, 100, 50%)',
     'hsl(0, 100%, 50)',
     'hsla(120, 50, 50, 0.5)',
     'hwb(0, 0%, 0%)',

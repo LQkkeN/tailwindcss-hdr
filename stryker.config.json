@@ -1,8 +1,8 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "tap",
-  "tap": { "testFiles": ["test/!(*.properties).test.js"] },
-  "mutate": ["src/**/*.js"],
+  "tap": { "testFiles": ["test/!(*.properties).{test,spec}.{*js,*ts,*sx}"] },
+  "mutate": ["src/**/*.{js,jsx,mjs,cjs}"],
   "ignorePatterns": ["/.cache", "/dist"],
   "coverageAnalysis": "perTest",
   "reporters": ["clear-text", "json"],

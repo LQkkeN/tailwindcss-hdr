@@ -67,9 +67,6 @@
     "@typescript-eslint/no-confusing-void-expression": {
       "count": 2
     },
-    "@typescript-eslint/no-floating-promises": {
-      "count": 2
-    },
     "@typescript-eslint/no-unsafe-argument": {
       "count": 2
     },
@@ -99,23 +96,20 @@
     "@typescript-eslint/no-confusing-void-expression": {
       "count": 3
     },
-    "@typescript-eslint/no-floating-promises": {
-      "count": 5
-    },
     "@typescript-eslint/no-shadow": {
       "count": 1
     },
     "@typescript-eslint/no-unsafe-argument": {
-      "count": 6
+      "count": 5
     },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 4
     },
     "@typescript-eslint/no-unsafe-call": {
-      "count": 10
+      "count": 8
     },
     "@typescript-eslint/no-unsafe-member-access": {
-      "count": 13
+      "count": 11
     },
     "@typescript-eslint/no-unsafe-return": {
       "count": 2
@@ -212,10 +206,10 @@
       "count": 3
     },
     "@typescript-eslint/no-unsafe-call": {
-      "count": 5
+      "count": 4
     },
     "@typescript-eslint/no-unsafe-member-access": {
-      "count": 5
+      "count": 4
     },
     "@typescript-eslint/no-unsafe-return": {
       "count": 2
@@ -228,23 +222,20 @@
     "@typescript-eslint/await-thenable": {
       "count": 1
     },
-    "@typescript-eslint/no-floating-promises": {
-      "count": 1
-    },
     "@typescript-eslint/no-shadow": {
       "count": 3
     },
     "@typescript-eslint/no-unsafe-argument": {
-      "count": 10
+      "count": 9
     },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 22
     },
     "@typescript-eslint/no-unsafe-call": {
-      "count": 63
+      "count": 53
     },
     "@typescript-eslint/no-unsafe-member-access": {
-      "count": 70
+      "count": 58
     },
     "@typescript-eslint/no-unsafe-return": {
       "count": 13
@@ -253,7 +244,7 @@
       "count": 1
     },
     "@typescript-eslint/strict-boolean-expressions": {
-      "count": 3
+      "count": 2
     },
     "curly": {
       "count": 2
@@ -298,9 +289,6 @@
     }
   },
   "test/helpers.js": {
-    "@typescript-eslint/no-confusing-void-expression": {
-      "count": 1
-    },
     "@typescript-eslint/no-unsafe-argument": {
       "count": 1
     },
@@ -345,9 +333,6 @@
     }
   },
   "test/integration/checks.js": {
-    "@typescript-eslint/no-floating-promises": {
-      "count": 1
-    },
     "@typescript-eslint/no-unsafe-argument": {
       "count": 7
     },
@@ -475,7 +460,7 @@
       "count": 1
     },
     "no-restricted-globals": {
-      "count": 2
+      "count": 1
     },
     "no-restricted-properties": {
       "count": 4
@@ -553,7 +538,7 @@
       "count": 1
     },
     "require-unicode-regexp": {
-      "count": 31
+      "count": 30
     }
   },
   "test/png.test.js": {

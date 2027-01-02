@@ -144,7 +144,9 @@ function assertRead(input) {
   const color = parseColor(input);
   assert.ok(color, `${input} is not read`);
   assert.equal(color.rgb.length, 3);
-  assert.ok(color.rgb.every(Number.isFinite), `${input} has the channels ${color.rgb.join(' ')}`);
+  for (const channel of color.rgb) {
+    assert.ok(Number.isFinite(channel), `${input} has the channels ${color.rgb.join(' ')}`);
+  }
   assert.ok(color.alpha >= 0 && color.alpha <= 1, `${input} has the alpha ${color.alpha}`);
   const tile = hdrImage(input);
   if (color.alpha < 1) {

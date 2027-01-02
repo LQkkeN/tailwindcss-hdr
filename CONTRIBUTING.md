@@ -5,12 +5,17 @@ npm install
 npm run check
 ```
 
-`check` runs the unit tests, which must cover every line, branch and function
-of `src/`, Prettier, ESLint, the TypeScript compiler, knip, the site build and
-`npm audit`, on the Node in `.node-version`. CI runs it on every commit of a
-pull request, the unit tests and the site build on Node 22.11, 24 and 26, the
-unit and integration tests against Tailwind 4.1.18 and the latest, the browser
-tests and the mutation tests:
+`check` runs Prettier, on new files too, the unit tests, in a random order,
+which must run every line of `src/` and of the tests themselves, ESLint, the
+TypeScript compiler, knip, ShellCheck, actionlint, the site build and
+`npm audit`, on the Node in `.node-version`. npm does not install
+[ShellCheck](https://www.shellcheck.net) and
+[actionlint](https://github.com/rhysd/actionlint): have both on your `PATH`.
+CI runs `check`, and on each commit of a pull request `check:commit`, the same
+without the audit, as an advisory can be newer than the commit. It also runs the
+unit tests and the site build on Node 22.11, 24 and 26, the unit and integration
+tests against Tailwind 4.1.18 and the latest, the browser tests and the mutation
+tests:
 
 ```sh
 npm run test:integration
@@ -23,18 +28,23 @@ npm run mutate
 `src/` and every new file say `// @ts-check` on their first line and have their
 types in JSDoc. The tests and the site from before that get the looser
 `tsconfig.old.json`, and `eslint-suppressions.json` counts what ESLint finds in
-them. It only gets shorter: after mending a finding, run
-`npx eslint . --prune-suppressions`, never `--suppress-all`.
+them. After mending a finding, run `npx eslint . --prune-suppressions`. It gets
+longer only when a change brings a new or stricter rule, with
+`--suppress-rule <rule>`, never `--suppress-all`.
 
-`test/passed.awk` fails a run with fewer passing tests than its script in
-`package.json` names; raise the number with the tests.
+The `test` scripts set Honolulu's time zone, far west of UTC, where a day read
+from the machine's clock often comes out wrong. `test/passed.awk` fails a run
+with fewer passing tests than its script in `package.json` names, or over a
+tenth more, rounded up; raise the number with the tests.
 
 `test:integration` packs the plugin and builds a page with the Tailwind CLI,
 PostCSS and Vite, installed from npm into `.cache/integration/`. Installs wait 7
 days after a release, as Dependabot does: `.npmrc` sets `min-release-age=7`,
 which npm 10, shipped with Node 22.11, ignores, and the integration tests
 install with it and `--ignore-scripts`, so their `latest` is the newest Tailwind
-release at least 7 days old.
+release at least 7 days old. Every line of these tests must run, except in
+`harness.js`, where installing, finding the latest version and reporting an
+error happen only when needed.
 
 `test:browser` renders each case beside its plain twin in Chromium, WebKit and
 Firefox and compares screenshots, and checks that each engine paints every named
@@ -45,12 +55,18 @@ gate, and WebKit runs with it forced open, so the plugin's HDR CSS applies, but
 screenshots are SDR: Chromium's show a lighter colour, not real brightness, and
 WebKit's tone-map the tile, so they show no difference. On a Mac whose screen is
 in HDR, headless WebKit sees that screen, so its checks for a screen without HDR
-skip; CI runs them.
+skip; CI runs them. Node cannot see whether the functions these tests pass to a
+page run, so nothing measures their lines.
 
-knip reports unused files, exports and dependencies; `knip.jsonc` names what it
-cannot see. `mutate` runs StrykerJS over `src/` and fails if any mutant survives
-the unit tests, the property tests left out; one that no test can tell apart
-gets a `// Stryker disable next-line <mutator>: <reason>` line.
+knip reports unused files, exports and dependencies, and a development package
+that `src/` imports; `knip.jsonc` names what it cannot see. `mutate` runs
+StrykerJS over `src/` and fails if any mutant survives the unit tests, the
+property tests left out; one that no test can tell apart gets a
+`// Stryker disable next-line <mutator>: <reason>` line.
+
+`exceptions.txt` lists each comment in the code that makes StrykerJS, ShellCheck,
+Prettier, knip or the coverage pass over something, so that a review sees it.
+`check` fails when the list and the code differ.
 
 To see the brighter colours, open the plugin's page on an HDR screen, in Chrome
 or Safari:
